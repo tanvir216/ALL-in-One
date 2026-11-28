@@ -1,0 +1,319 @@
+// cover/page.jsx — the Cover Page Builder (/cover). "use client":
+// it uses browser APIs (localStorage, FileReader, html2canvas).
+// Left: the form + Full Control panel. Right: sticky live A4 preview.
+// Every keystroke updates the preview instantly — the preview reads
+// the same `data` state object.
+'use client'
+
+import { useEffect, useRef, useState, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { Download, Printer, RotateCcw, Save, FolderOpen, Trash2 } from 'lucide-react'
+import CoverPreview from '../../components/cover/CoverPreview.jsx'
+import {
+  DESIGN_NAMES, ACCENT_COLORS, BG_COLORS, FONT_FAMILIES,
+} from '../../components/cover/coverDesigns.js'
+import { downloadPdf, readImageFile, saveDraft, loadDraft, clearDraft } from '../../lib/pdf.js'
+import { COVER_DRAFT_KEY } from '../../lib/config.js'
+import { Field, Pill, Collapsible, Toggle, Swatches, inputCls } from '../../components/FormControls.jsx'
+
+const TYPES = ['Assignment', 'Lab Report', 'Project Report', 'Presentation', 'Thesis', 'Term Paper']
+const PAGE_SIZES = ['A4', 'Letter', 'Legal', 'A3', 'A5']
+const FONT_SIZES = ['Small', 'Medium', 'Large', 'Extra Large']
+const FONT_STYLES = ['Normal', 'Italic', 'Bold', 'Bold Italic']
+const BORDER_STYLES = ['None', 'Thin Line', 'Thick Line', 'Double Line', 'Dashed', 'Dotted', 'Shadow Frame', 'Elegant Corner']
+const TEXT_ALIGNS = ['Center', 'Left', 'Right']
+const BG_PATTERNS = ['Plain White', 'Subtle Dots', 'Grid Lines', 'Diagonal Lines', 'Paper Texture', 'Light Gradient', 'Accent Gradient']
+const LINE_SPACINGS = ['Tight', 'Normal', 'Relaxed', 'Loose']
+const HEADER_STYLES = ['Normal', 'UPPERCASE', 'Capitalize', 'Small Caps']
+const LOGO_POSITIONS = ['Top Center', 'Top Left', 'Top Right']
+const PAGE_MARGINS = ['Narrow', 'Normal', 'Wide']
+
+const DEFAULTS = {
+  university: '',
+  department: '',
+  semester: '',
+  courseTitle: '',
+  courseCode: '',
+  assignmentTitle: '',
+  type: 'Assignment',
+  section: '',
+  studentName: '',
+  studentId: '',
+  teacherName: '',
+  designation: '',
+  date: '',
+  logo: null,
+  photo: null,
+  logoSize: 80,
+  logoPosition: 'Top Center',
+  fontFamily: 'Times New Roman',
+  fontSize: 'Medium',
+  fontStyle: 'Normal',
+  accent: '#F97316',
+  bgColor: '#ffffff',
+  borderStyle: 'None',
+  textAlign: 'Center',
+  bgPattern: 'Plain White',
+  lineSpacing: 'Normal',
+  headerStyle: 'Normal',
+  watermark: '',
+  design: 'Classic',
+  pageSize: 'A4',
+  pageMargin: 'Normal',
+  show: { logo: true, photo: true, date: true, department: true, semester: true, dividers: true },
+}
+
+function CoverBuilderInner() {
+  const searchParams = useSearchParams()
+  const previewRef = useRef(null)
+  const [downloading, setDownloading] = useState(false)
+  const [note, setNote] = useState('')
+  const [data, setData] = useState(DEFAULTS)
+
+  // Restore a saved draft automatically on first load (client only).
+  // A ?design=... link from the home Template Gallery wins over the
+  // draft's design (other draft fields are still restored); an
+  // unknown design name falls back to the default, Classic.
+  useEffect(() => {
+    const param = searchParams.get('design')
+    const paramDesign = param && DESIGN_NAMES.includes(param) ? param : null
+    const draft = loadDraft(COVER_DRAFT_KEY)
+    const base = draft ? { ...DEFAULTS, ...draft, show: { ...DEFAULTS.show, ...(draft.show || {}) } } : DEFAULTS
+    if (paramDesign) {
+      setData({ ...base, design: paramDesign })
+      setNote(`Design "${paramDesign}" selected.`)
+    } else if (draft) {
+      setData(base)
+      setNote('Draft restored from this browser.')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const set = (key, value) => setData((d) => ({ ...d, [key]: value }))
+  const setShow = (key, value) => setData((d) => ({ ...d, show: { ...d.show, [key]: value } }))
+
+  async function handleFile(key, file) {
+    const url = await readImageFile(file)
+    if (url) set(key, url)
+  }
+
+  async function onDownload() {
+    setDownloading(true)
+    try {
+      await downloadPdf(previewRef.current, 'cover-page.pdf', data.pageSize)
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-8">
+      <Link href="/" className="text-sm font-medium text-slate-500 hover:text-brand-500">← Back to Home</Link>
+      <h1 className="mt-2 font-display text-3xl font-bold text-navy-950">Cover Page Builder</h1>
+      <p className="text-slate-600">Create professional cover pages for your assignments and lab reports — 24 designs, full control, instant PDF.</p>
+      {note && <p className="mt-2 text-sm font-medium text-emerald-600">{note}</p>}
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_480px]">
+        <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          {/* ---- Details ---- */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Submission Date">
+              <input type="date" className={inputCls} value={data.date} onChange={(e) => set('date', e.target.value)} />
+            </Field>
+            <Field label="University Logo">
+              <input type="file" accept="image/*" className={inputCls} onChange={(e) => handleFile('logo', e.target.files[0])} />
+            </Field>
+            <Field label="University Name">
+              <input className={inputCls} placeholder="Your university name" value={data.university} onChange={(e) => set('university', e.target.value)} />
+            </Field>
+            <Field label="Department">
+              <input className={inputCls} placeholder="Your department" value={data.department} onChange={(e) => set('department', e.target.value)} />
+            </Field>
+            <Field label="Semester">
+              <input className={inputCls} placeholder="e.g. Fall 2025" value={data.semester} onChange={(e) => set('semester', e.target.value)} />
+            </Field>
+            <Field label="Course Title">
+              <input className={inputCls} placeholder="Your course title" value={data.courseTitle} onChange={(e) => set('courseTitle', e.target.value)} />
+            </Field>
+            <Field label="Course Code">
+              <input className={inputCls} placeholder="e.g. CSE-101" value={data.courseCode} onChange={(e) => set('courseCode', e.target.value)} />
+            </Field>
+            <Field label="Assignment Title">
+              <input className={inputCls} placeholder="Your assignment title" value={data.assignmentTitle} onChange={(e) => set('assignmentTitle', e.target.value)} />
+            </Field>
+            <Field label="Type">
+              <select className={inputCls} value={data.type} onChange={(e) => set('type', e.target.value)}>
+                {TYPES.map((t) => <option key={t}>{t}</option>)}
+              </select>
+            </Field>
+            <Field label="Section">
+              <input className={inputCls} placeholder="e.g. A" value={data.section} onChange={(e) => set('section', e.target.value)} />
+            </Field>
+            <Field label="Student Name">
+              <input className={inputCls} placeholder="Your full name" value={data.studentName} onChange={(e) => set('studentName', e.target.value)} />
+            </Field>
+            <Field label="Student ID">
+              <input className={inputCls} placeholder="e.g. 221-15-1234" value={data.studentId} onChange={(e) => set('studentId', e.target.value)} />
+            </Field>
+            <Field label="Teacher Name">
+              <input className={inputCls} placeholder="Teacher's name" value={data.teacherName} onChange={(e) => set('teacherName', e.target.value)} />
+            </Field>
+            <Field label="Designation">
+              <input className={inputCls} placeholder="Professor / Lecturer" value={data.designation} onChange={(e) => set('designation', e.target.value)} />
+            </Field>
+            <Field label="Upload Photo">
+              <input type="file" accept="image/*" className={inputCls} onChange={(e) => handleFile('photo', e.target.files[0])} />
+            </Field>
+            <Field label={`Logo Size (${data.logoSize}px)`}>
+              <input type="range" min="16" max="120" className="w-full accent-orange-600" value={data.logoSize} onChange={(e) => set('logoSize', Number(e.target.value))} />
+            </Field>
+          </div>
+
+          {/* ---- FULL CONTROL (grouped, collapsible) ---- */}
+          <div>
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-navy-950">🎨 Full Control</h2>
+            <div className="space-y-3">
+              <Collapsible title="Colours" defaultOpen>
+                <Swatches label="Accent Colour" colors={ACCENT_COLORS} value={data.accent} onChange={(v) => set('accent', v)} />
+                <Swatches label="Background Colour" colors={BG_COLORS} value={data.bgColor} onChange={(v) => set('bgColor', v)} />
+              </Collapsible>
+
+              <Collapsible title="Typography">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field label="Font Family">
+                    <select className={inputCls} value={data.fontFamily} onChange={(e) => set('fontFamily', e.target.value)}>
+                      {FONT_FAMILIES.map((f) => <option key={f}>{f}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Font Size">
+                    <select className={inputCls} value={data.fontSize} onChange={(e) => set('fontSize', e.target.value)}>
+                      {FONT_SIZES.map((f) => <option key={f}>{f}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Font Style">
+                    <select className={inputCls} value={data.fontStyle} onChange={(e) => set('fontStyle', e.target.value)}>
+                      {FONT_STYLES.map((f) => <option key={f}>{f}</option>)}
+                    </select>
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Line Spacing">
+                    <select className={inputCls} value={data.lineSpacing} onChange={(e) => set('lineSpacing', e.target.value)}>
+                      {LINE_SPACINGS.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Header Style">
+                    <select className={inputCls} value={data.headerStyle} onChange={(e) => set('headerStyle', e.target.value)}>
+                      {HEADER_STYLES.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                </div>
+              </Collapsible>
+
+              <Collapsible title="Borders, Background & Layout">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Border Style">
+                    <select className={inputCls} value={data.borderStyle} onChange={(e) => set('borderStyle', e.target.value)}>
+                      {BORDER_STYLES.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Text Align">
+                    <select className={inputCls} value={data.textAlign} onChange={(e) => set('textAlign', e.target.value)}>
+                      {TEXT_ALIGNS.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Background Pattern">
+                    <select className={inputCls} value={data.bgPattern} onChange={(e) => set('bgPattern', e.target.value)}>
+                      {BG_PATTERNS.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Logo Position">
+                    <select className={inputCls} value={data.logoPosition} onChange={(e) => set('logoPosition', e.target.value)}>
+                      {LOGO_POSITIONS.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Page Margin">
+                    <select className={inputCls} value={data.pageMargin} onChange={(e) => set('pageMargin', e.target.value)}>
+                      {PAGE_MARGINS.map((b) => <option key={b}>{b}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Watermark">
+                    <input className={inputCls} placeholder="e.g. CONFIDENTIAL" value={data.watermark} onChange={(e) => set('watermark', e.target.value)} />
+                  </Field>
+                </div>
+              </Collapsible>
+
+              <Collapsible title="Show / Hide Sections">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Toggle label="University logo" checked={data.show.logo} onChange={(v) => setShow('logo', v)} />
+                  <Toggle label="Student photo" checked={data.show.photo} onChange={(v) => setShow('photo', v)} />
+                  <Toggle label="Submission date" checked={data.show.date} onChange={(v) => setShow('date', v)} />
+                  <Toggle label="Department" checked={data.show.department} onChange={(v) => setShow('department', v)} />
+                  <Toggle label="Semester" checked={data.show.semester} onChange={(v) => setShow('semester', v)} />
+                  <Toggle label="Divider lines" checked={data.show.dividers} onChange={(v) => setShow('dividers', v)} />
+                </div>
+              </Collapsible>
+            </div>
+          </div>
+
+          {/* ---- Designs + page size ---- */}
+          <div>
+            <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-navy-950">Choose Design ({DESIGN_NAMES.length})</h2>
+            <div className="flex flex-wrap gap-2">
+              {DESIGN_NAMES.map((d) => (
+                <Pill key={d} active={data.design === d} onClick={() => set('design', d)}>{d}</Pill>
+              ))}
+            </div>
+            <h2 className="mb-3 mt-5 text-sm font-bold uppercase tracking-wider text-navy-950">Page Size</h2>
+            <div className="flex flex-wrap gap-2">
+              {PAGE_SIZES.map((p) => (
+                <Pill key={p} active={data.pageSize === p} onClick={() => set('pageSize', p)}>{p}</Pill>
+              ))}
+            </div>
+          </div>
+
+          {/* ---- Actions ---- */}
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={onDownload} disabled={downloading} className="btn-primary">
+              <Download size={16} /> {downloading ? 'Generating…' : 'Download PDF'}
+            </button>
+            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 hover:border-brand-500">
+              <Printer size={16} /> Print
+            </button>
+            <button type="button" onClick={() => { setData(DEFAULTS); setNote('Reset to defaults.') }} className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-200">
+              <RotateCcw size={16} /> Reset
+            </button>
+            <button type="button" onClick={() => { saveDraft(COVER_DRAFT_KEY, data); setNote('Draft saved in this browser.') }} className="inline-flex items-center gap-2 rounded-full border border-emerald-500 px-5 py-3 text-sm font-semibold text-emerald-600 hover:bg-emerald-50">
+              <Save size={16} /> Save Draft
+            </button>
+            <button type="button" onClick={() => { const d = loadDraft(COVER_DRAFT_KEY); if (d) { setData({ ...DEFAULTS, ...d, show: { ...DEFAULTS.show, ...(d.show || {}) } }); setNote('Draft loaded.') } else setNote('No saved draft found.') }} className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:border-brand-500">
+              <FolderOpen size={16} /> Load Draft
+            </button>
+            <button type="button" onClick={() => { clearDraft(COVER_DRAFT_KEY); setNote('Saved draft cleared.') }} className="inline-flex items-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-semibold text-red-500 hover:bg-red-50">
+              <Trash2 size={16} /> Clear Draft
+            </button>
+            <Link href="/cv" className="rounded-full bg-slate-100 px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-200">CV Builder →</Link>
+          </div>
+          <p className="text-xs text-slate-500">Drafts are saved only in this browser (localStorage). Nothing is sent to a server.</p>
+        </div>
+
+        {/* ============ LIVE PREVIEW ============ */}
+        <div className="lg:sticky lg:top-20">
+          <p className="mb-2 text-center text-xs font-bold tracking-widest text-slate-500">LIVE PREVIEW — {data.design} · {data.pageSize}</p>
+          <CoverPreview ref={previewRef} data={data} />
+        </div>
+      </div>
+    </main>
+  )
+}
+
+// useSearchParams needs a Suspense boundary in the App Router —
+// the wrapper below is what Next.js requires for a static build.
+export default function CoverBuilder() {
+  return (
+    <Suspense fallback={<main className="mx-auto max-w-7xl px-4 py-8"><p className="text-slate-600">Loading Cover Page Builder…</p></main>}>
+      <CoverBuilderInner />
+    </Suspense>
+  )
+}

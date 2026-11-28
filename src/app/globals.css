@@ -1,0 +1,82 @@
+/* globals.css — Tailwind layers + base styles + print rules. */
+/* Theme: dark navy (#0B1F3A) + orange (#F97316) on a warm off-white page. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: linear-gradient(180deg, #fff8f1 0%, #fdf6ee 35%, #ffffff 100%);
+  color: #1e293b;
+}
+
+/* ---- Beautiful buttons (used by every primary CTA in the app) ---- */
+@layer components {
+  /* Primary: orange-to-amber gradient pill, soft orange shadow, lifts on hover */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF7A18] to-[#FFB020] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-300/60 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-xl hover:shadow-orange-300/70 active:translate-y-0 active:brightness-95 disabled:translate-y-0 disabled:opacity-60;
+  }
+  /* Secondary: white pill with navy border, fills navy on hover */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-navy-900/25 bg-white px-6 py-3 text-sm font-bold text-navy-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-navy-900 hover:bg-navy-950 hover:text-white active:translate-y-0;
+  }
+  /* Small pill option (templates / designs / page sizes): selected = orange gradient */
+  .btn-pill-active {
+    @apply rounded-full bg-gradient-to-r from-[#FF7A18] to-[#FFB020] px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-orange-300/50;
+  }
+}
+
+/* Inputs / selects: orange focus ring instead of the old blue one */
+input:focus,
+select:focus,
+textarea:focus {
+  outline-color: #f97316;
+}
+
+/* ---- Print: only the live preview page prints, not the form ---- */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    box-shadow: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}
+
+/* Subtle dot pattern used by the "Subtle Dots" cover background (warm tint) */
+.bg-dots {
+  background-image: radial-gradient(#fdba74 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+/* Grid lines pattern */
+.bg-grid {
+  background-image:
+    linear-gradient(#fed7aa 1px, transparent 1px),
+    linear-gradient(90deg, #fed7aa 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+/* Diagonal lines pattern */
+.bg-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #fed7aa 0,
+    #fed7aa 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
