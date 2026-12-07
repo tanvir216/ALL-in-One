@@ -1,8 +1,3 @@
-// cgpa/page.jsx — the CGPA Calculator (/cgpa). "use client":
-// all state lives in the browser; drafts save to localStorage.
-// 4.00 scale. Semesters hold courses (name, credit, grade).
-// Live CGPA banner, per-semester GPA, target-CGPA planner,
-// printable report, grading-scale table.
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -73,10 +68,6 @@ export default function CgpaCalculator() {
     return { credits, points, cgpa: credits > 0 ? points / credits : 0 };
   }, [semesters]);
 
-  // --- Target planner (simple, correct) ---
-  // Needed average grade point over `futureCredits` more credits to
-  // reach `targetCgpa` overall:
-  //   needed = (target * (done + future) - earnedPoints) / future
   const planner = useMemo(() => {
     const target = Number(targetCgpa);
     const future = Number(futureCredits);
@@ -139,7 +130,6 @@ export default function CgpaCalculator() {
         </p>
       </section>
 
-      {/* ---- Target CGPA planner ---- */}
       <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="flex items-center gap-2 font-bold text-navy-950">
           <Target size={18} className="text-brand-500" /> Target CGPA Planner
