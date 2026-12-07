@@ -1,5 +1,4 @@
-// ToolLayout.jsx — shared shell for every PDF tool page:
-// back link, title, description, "how it works" steps, error box.
+
 'use client'
 
 import Link from 'next/link'

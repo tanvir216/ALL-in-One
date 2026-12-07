@@ -1,57 +1,89 @@
-// HTML to PDF — paste HTML code, see a preview, export it as a PDF.
-// HONEST LIMIT: pasted HTML only. Converting a live web page by URL
-'use client'
+"use client";
 
-import { useRef, useState } from 'react'
-import { Download, Loader2 } from 'lucide-react'
-import ToolLayout from '../../../components/pdf/ToolLayout.jsx'
-import { elementToPdf } from '../../../lib/convertTools.js'
+import { useRef, useState } from "react";
+import { Download, Loader2 } from "lucide-react";
+import ToolLayout from "../../../components/pdf/ToolLayout.jsx";
+import { elementToPdf } from "../../../lib/convertTools.js";
 
 const SAMPLE = `<h1 style="color:#0B1F3A">My Document</h1>
 <p>This is a sample. Paste your own HTML here — headings, paragraphs,
 lists and simple styles all work.</p>
-<ul><li>First point</li><li>Second point</li></ul>`
+<ul><li>First point</li><li>Second point</li></ul>`;
 
 export default function HtmlToPdfPage() {
-  const [html, setHtml] = useState(SAMPLE)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [done, setDone] = useState('')
-  const previewRef = useRef(null)
+  const [html, setHtml] = useState(SAMPLE);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+  const previewRef = useRef(null);
 
   const run = async () => {
-    if (!html.trim()) return setError('Please paste some HTML first.')
-    setBusy(true); setError(''); setDone('')
+    if (!html.trim()) return setError("Please paste some HTML first.");
+    setBusy(true);
+    setError("");
+    setDone("");
     try {
-      await elementToPdf(previewRef.current, 'webpage.pdf')
-      setDone('✓ webpage.pdf downloaded.')
+      await elementToPdf(previewRef.current, "webpage.pdf");
+      setDone("✓ webpage.pdf downloaded.");
     } catch (e) {
-      setError(e.message || 'Could not convert this HTML.')
-    } finally { setBusy(false) }
-  }
+      setError(e.message || "Could not convert this HTML.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
-    <ToolLayout title="HTML to PDF" description="Paste HTML code and convert it into a PDF."
-      steps={['Paste your HTML below', 'Check the preview', 'Click Convert — the PDF downloads']}
-      error={error}>
+    <ToolLayout
+      title="HTML to PDF"
+      description="Paste HTML code and convert it into a PDF."
+      steps={[
+        "Paste your HTML below",
+        "Check the preview",
+        "Click Convert — the PDF downloads",
+      ]}
+      error={error}
+    >
       <label className="block">
         <span className="text-sm font-semibold text-slate-700">Your HTML</span>
-        <textarea value={html} onChange={(e) => { setHtml(e.target.value); setDone('') }} rows={10} spellCheck={false}
-          className="mt-1 w-full rounded-2xl border border-slate-300 bg-white p-4 font-mono text-sm text-slate-800" />
+        <textarea
+          value={html}
+          onChange={(e) => {
+            setHtml(e.target.value);
+            setDone("");
+          }}
+          rows={10}
+          spellCheck={false}
+          className="mt-1 w-full rounded-2xl border border-slate-300 bg-white p-4 font-mono text-sm text-slate-800"
+        />
       </label>
       <div className="mt-5">
         <p className="text-sm font-semibold text-slate-700">Preview:</p>
-        <div ref={previewRef} className="prose mt-2 max-h-96 overflow-auto rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-800"
-          dangerouslySetInnerHTML={{ __html: html }} />
+        <div
+          ref={previewRef}
+          className="prose mt-2 max-h-96 overflow-auto rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-800"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
       </div>
-      <button type="button" onClick={run} disabled={busy || !html.trim()} className="btn-primary mt-6">
-        {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {busy ? 'Converting…' : 'Convert to PDF'}
+      <button
+        type="button"
+        onClick={run}
+        disabled={busy || !html.trim()}
+        className="btn-primary mt-6"
+      >
+        {busy ? (
+          <Loader2 size={16} className="animate-spin" />
+        ) : (
+          <Download size={16} />
+        )}{" "}
+        {busy ? "Converting…" : "Convert to PDF"}
       </button>
-      {done && <p className="mt-3 text-sm font-medium text-emerald-600">{done}</p>}
+      {done && (
+        <p className="mt-3 text-sm font-medium text-emerald-600">{done}</p>
+      )}
       <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-800">
-        Honest note: this converts pasted HTML code only. Converting a live web page from a URL
-        needs a server.
+        Honest note: this converts pasted HTML code only. Converting a live web
+        page from a URL needs a server.
       </p>
     </ToolLayout>
-  )
+  );
 }

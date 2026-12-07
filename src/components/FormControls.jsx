@@ -1,5 +1,4 @@
-// FormControls.jsx — small reusable form pieces shared by the builders,
-// so the builder pages stay readable. Plain client components.
+
 'use client'
 
 export function Field({ label, children }) {

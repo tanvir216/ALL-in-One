@@ -1,9 +1,4 @@
-// pdfToolsMeta.js — the single list of ALL tools on VersityReport.
-// Home page, /tools index, header dropdown and footer all read from
-// here, so adding a tool means adding one entry here + a page + a helper.
-//
-// Categories follow iLovePDF: Organize, Optimize, Convert, Edit.
-// Every tool listed here really works, fully in the browser.
+
 import {
   Combine, Scissors, FileArchive, ImagePlus, FileImage,
   RotateCw, Droplets, ListOrdered, ArrowUpDown,

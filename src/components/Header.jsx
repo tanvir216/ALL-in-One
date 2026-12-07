@@ -1,54 +1,50 @@
-// Header.jsx — top navigation, shown on every page (in layout.jsx).
-// Next.js <Link> instead of react-router-dom <Link>; usePathname
-// marks the active link.
-//
-// "PDF Tools" and "Templates" are dropdown menus:
-//  - hover (desktop) opens them, moving the mouse away closes them
-//  - the small chevron button toggles them on click/tap (touch)
-//  - keyboard focus opens them, Escape closes them, and clicking
-//    anywhere outside closes them
-//  - the "PDF Tools" label itself is still a link to /tools
-// On mobile there is a hamburger menu; PDF Tools is an expandable
-// section inside it, so every tool is reachable there too.
-'use client'
+"use client";
 
-import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { FileText, ChevronDown, Menu, X, FileText as CoverIcon, Briefcase } from 'lucide-react'
-import { PDF_TOOLS, toolsByCategory } from './pdf/pdfToolsMeta.js'
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  FileText,
+  ChevronDown,
+  Menu,
+  X,
+  FileText as CoverIcon,
+  Briefcase,
+} from "lucide-react";
+import { PDF_TOOLS, toolsByCategory } from "./pdf/pdfToolsMeta.js";
 
 const PLAIN_LINKS = [
-  { href: '/cover', label: 'Cover Page' },
-  { href: '/cv', label: 'CV Builder' },
-  { href: '/cgpa', label: 'CGPA Calculator' },
-]
+  { href: "/cover", label: "Cover Page" },
+  { href: "/cv", label: "CV Builder" },
+  { href: "/cgpa", label: "CGPA Calculator" },
+];
 
 export default function Header() {
-  const pathname = usePathname()
-  const [openMenu, setOpenMenu] = useState(null) // 'pdf' | 'templates' | null
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [mobilePdfOpen, setMobilePdfOpen] = useState(false)
-  const navRef = useRef(null)
+  const pathname = usePathname();
+  const [openMenu, setOpenMenu] = useState(null); // 'pdf' | 'templates' | null
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobilePdfOpen, setMobilePdfOpen] = useState(false);
+  const navRef = useRef(null);
 
   // Close any open dropdown when the user clicks outside the nav.
   useEffect(() => {
     function onPointerDown(e) {
-      if (navRef.current && !navRef.current.contains(e.target)) setOpenMenu(null)
+      if (navRef.current && !navRef.current.contains(e.target))
+        setOpenMenu(null);
     }
-    document.addEventListener('mousedown', onPointerDown)
-    return () => document.removeEventListener('mousedown', onPointerDown)
-  }, [])
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, []);
 
   function onKeyDown(e) {
-    if (e.key === 'Escape') setOpenMenu(null)
+    if (e.key === "Escape") setOpenMenu(null);
   }
 
   const linkCls = (href) =>
-    `text-sm font-medium transition ${pathname === href ? 'text-brand-500' : 'text-slate-600 hover:text-brand-500'}`
+    `text-sm font-medium transition ${pathname === href ? "text-brand-500" : "text-slate-600 hover:text-brand-500"}`;
 
   function Dropdown({ id, label, href, items, grouped = false }) {
-    const open = openMenu === id
+    const open = openMenu === id;
     return (
       <div
         className="relative"
@@ -57,7 +53,11 @@ export default function Header() {
         onKeyDown={onKeyDown}
       >
         <span className="flex items-center gap-0.5">
-          <Link href={href} onFocus={() => setOpenMenu(id)} className={linkCls(href)}>
+          <Link
+            href={href}
+            onFocus={() => setOpenMenu(id)}
+            className={linkCls(href)}
+          >
             {label}
           </Link>
           <button
@@ -69,7 +69,10 @@ export default function Header() {
             onFocus={() => setOpenMenu(id)}
             className="rounded p-0.5 text-slate-500 transition hover:text-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <ChevronDown size={15} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown
+              size={15}
+              className={`transition-transform ${open ? "rotate-180" : ""}`}
+            />
           </button>
         </span>
         {open && grouped && (
@@ -77,7 +80,9 @@ export default function Header() {
             <div className="grid grid-cols-2 gap-x-4">
               {toolsByCategory().map((group) => (
                 <div key={group.category} className="mb-3 break-inside-avoid">
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">{group.category}</p>
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    {group.category}
+                  </p>
                   {group.tools.map((item) => (
                     <Link
                       key={item.href}
@@ -96,8 +101,11 @@ export default function Header() {
                 </div>
               ))}
             </div>
-            <Link href="/tools" onClick={() => setOpenMenu(null)}
-              className="mt-1 block rounded-xl bg-navy-950 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-navy-700">
+            <Link
+              href="/tools"
+              onClick={() => setOpenMenu(null)}
+              className="mt-1 block rounded-xl bg-navy-950 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-navy-700"
+            >
               See all tools →
             </Link>
           </div>
@@ -115,15 +123,21 @@ export default function Header() {
                   <item.icon size={16} />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-navy-950">{item.label}</span>
-                  {item.text && <span className="block text-xs text-slate-500">{item.text}</span>}
+                  <span className="block text-sm font-semibold text-navy-950">
+                    {item.label}
+                  </span>
+                  {item.text && (
+                    <span className="block text-xs text-slate-500">
+                      {item.text}
+                    </span>
+                  )}
                 </span>
               </Link>
             ))}
           </div>
         )}
       </div>
-    )
+    );
   }
 
   return (
@@ -137,11 +151,17 @@ export default function Header() {
             <span className="block text-xl font-bold text-navy-950">
               Versity<span className="text-brand-500">Report</span>
             </span>
-            <span className="block text-[10px] font-medium tracking-wide text-slate-400">Created by Tanvir</span>
+            <span className="block text-[10px] font-medium tracking-wide text-slate-400">
+              Created by Tanvir
+            </span>
           </span>
         </Link>
 
-        <nav ref={navRef} className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+        <nav
+          ref={navRef}
+          className="hidden items-center gap-6 md:flex"
+          aria-label="Main navigation"
+        >
           {PLAIN_LINKS.map((l) => (
             <Link key={l.href} href={l.href} className={linkCls(l.href)}>
               {l.label}
@@ -152,15 +172,30 @@ export default function Header() {
             label="PDF Tools"
             href="/tools"
             grouped
-            items={PDF_TOOLS.map((t) => ({ href: t.href, label: t.title, text: t.text, icon: t.icon }))}
+            items={PDF_TOOLS.map((t) => ({
+              href: t.href,
+              label: t.title,
+              text: t.text,
+              icon: t.icon,
+            }))}
           />
           <Dropdown
             id="templates"
             label="Templates"
             href="/templates"
             items={[
-              { href: '/templates#cover-designs', label: 'Cover Page Designs', text: 'All 24 cover designs', icon: CoverIcon },
-              { href: '/templates#cv-templates', label: 'CV Templates', text: 'All 10 CV templates', icon: Briefcase },
+              {
+                href: "/templates#cover-designs",
+                label: "Cover Page Designs",
+                text: "All 24 cover designs",
+                icon: CoverIcon,
+              },
+              {
+                href: "/templates#cv-templates",
+                label: "CV Templates",
+                text: "All 10 CV templates",
+                icon: Briefcase,
+              },
             ]}
           />
         </nav>
@@ -171,7 +206,7 @@ export default function Header() {
           </Link>
           <button
             type="button"
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
             className="rounded-xl border border-slate-200 p-2 text-slate-700 md:hidden"
@@ -183,9 +218,17 @@ export default function Header() {
 
       {/* ---------- Mobile menu ---------- */}
       {mobileOpen && (
-        <nav className="border-t border-slate-200 bg-white px-4 py-3 md:hidden" aria-label="Mobile navigation">
+        <nav
+          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
+          aria-label="Mobile navigation"
+        >
           {PLAIN_LINKS.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50">
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50"
+            >
               {l.label}
             </Link>
           ))}
@@ -196,25 +239,41 @@ export default function Header() {
             className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50"
           >
             PDF Tools
-            <ChevronDown size={15} className={`transition-transform ${mobilePdfOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown
+              size={15}
+              className={`transition-transform ${mobilePdfOpen ? "rotate-180" : ""}`}
+            />
           </button>
           {mobilePdfOpen && (
             <div className="mb-1 ml-3 border-l-2 border-orange-200 pl-3">
-              <Link href="/tools" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-orange-50">
+              <Link
+                href="/tools"
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-orange-50"
+              >
                 All PDF Tools →
               </Link>
               {PDF_TOOLS.map((t) => (
-                <Link key={t.href} href={t.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-orange-50 hover:text-navy-950">
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-orange-50 hover:text-navy-950"
+                >
                   {t.title}
                 </Link>
               ))}
             </div>
           )}
-          <Link href="/templates" onClick={() => setMobileOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50">
+          <Link
+            href="/templates"
+            onClick={() => setMobileOpen(false)}
+            className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50"
+          >
             Templates
           </Link>
         </nav>
       )}
     </header>
-  )
+  );
 }

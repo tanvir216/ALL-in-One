@@ -3,11 +3,7 @@ const nextConfig = {
   // Keep the build strict so real errors are caught, not hidden.
   reactStrictMode: true,
   webpack: (config, { webpack, isServer }) => {
-    // pptxgenjs dynamically imports `node:fs` / `node:https` inside its
-    // Node-only code paths (writing a file to disk). Webpack cannot
-    // resolve the `node:` scheme in the browser bundle, so replace those
-    // requests with an empty module. The browser code path (Blob output,
-    // which is all we use) never touches them. Server build is untouched.
+
     if (!isServer) {
       config.plugins.push(
         new webpack.NormalModuleReplacementPlugin(/^node:/, (resource) => {

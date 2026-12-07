@@ -1,5 +1,4 @@
-// FileDropzone.jsx — shared drag-and-drop + file picker for PDF tools.
-// Shows file name, size and a remove button. Files stay in the browser.
+
 'use client'
 
 import { useRef, useState } from 'react'
