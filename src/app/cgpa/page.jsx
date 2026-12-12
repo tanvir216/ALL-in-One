@@ -48,6 +48,7 @@ export default function CgpaCalculator() {
   const [hydrated, setHydrated] = useState(false);
   const draftRef = useRef({ semesters, targetCgpa, futureCredits });
   draftRef.current = { semesters, targetCgpa, futureCredits };
+  const clearedRef = useRef(false);
 
   useEffect(() => {
     const draft = loadDraft(CGPA_DRAFT_KEY);
@@ -65,6 +66,7 @@ export default function CgpaCalculator() {
   // tab close or browser restart never loses work.
   useEffect(() => {
     if (!hydrated) return;
+    clearedRef.current = false;
     const t = setTimeout(
       () => saveDraft(CGPA_DRAFT_KEY, { semesters, targetCgpa, futureCredits }),
       300,
@@ -75,7 +77,9 @@ export default function CgpaCalculator() {
   // Flush the latest edit immediately when the page is leaving.
   useEffect(() => {
     if (!hydrated) return;
-    const flush = () => saveDraft(CGPA_DRAFT_KEY, draftRef.current);
+    const flush = () => {
+      if (!clearedRef.current) saveDraft(CGPA_DRAFT_KEY, draftRef.current);
+    };
     window.addEventListener("pagehide", flush);
     window.addEventListener("beforeunload", flush);
     return () => {
@@ -408,7 +412,10 @@ export default function CgpaCalculator() {
           type="button"
           onClick={() => {
             clearDraft(CGPA_DRAFT_KEY);
-            setNote("Saved draft cleared.");
+            clearedRef.current = true;
+            setNote(
+              "Saved draft cleared. It will auto-save again when you edit.",
+            );
           }}
           className="inline-flex items-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-semibold text-red-500 hover:bg-red-50"
         >

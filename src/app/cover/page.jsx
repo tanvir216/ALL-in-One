@@ -122,6 +122,7 @@ function CoverBuilderInner() {
   const [hydrated, setHydrated] = useState(false);
   const dataRef = useRef(data);
   dataRef.current = data;
+  const clearedRef = useRef(false);
 
   useEffect(() => {
     const param = searchParams.get("design");
@@ -149,6 +150,7 @@ function CoverBuilderInner() {
   // tab close or browser restart never loses work.
   useEffect(() => {
     if (!hydrated) return;
+    clearedRef.current = false;
     const t = setTimeout(() => saveDraft(COVER_DRAFT_KEY, data), 300);
     return () => clearTimeout(t);
   }, [data, hydrated]);
@@ -156,7 +158,9 @@ function CoverBuilderInner() {
   // Flush the latest edit immediately when the page is leaving.
   useEffect(() => {
     if (!hydrated) return;
-    const flush = () => saveDraft(COVER_DRAFT_KEY, dataRef.current);
+    const flush = () => {
+      if (!clearedRef.current) saveDraft(COVER_DRAFT_KEY, dataRef.current);
+    };
     window.addEventListener("pagehide", flush);
     window.addEventListener("beforeunload", flush);
     return () => {
@@ -178,6 +182,8 @@ function CoverBuilderInner() {
     setDownloading(true);
     try {
       await downloadPdf(previewRef.current, "cover-page.pdf", data.pageSize);
+    } catch {
+      setNote("PDF download failed. Please try again.");
     } finally {
       setDownloading(false);
     }
@@ -620,7 +626,10 @@ function CoverBuilderInner() {
               type="button"
               onClick={() => {
                 clearDraft(COVER_DRAFT_KEY);
-                setNote("Saved draft cleared.");
+                clearedRef.current = true;
+                setNote(
+                  "Saved draft cleared. It will auto-save again when you edit.",
+                );
               }}
               className="inline-flex items-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-semibold text-red-500 hover:bg-red-50"
             >

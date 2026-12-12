@@ -70,7 +70,8 @@ export default function Footer() {
         </div>
       </div>
       <p className="border-t border-slate-200 py-4 text-center text-sm text-slate-500">
-        © 2025 VersityReport • Created by Tanvir. Made with love for students.
+        © {new Date().getFullYear()} VersityReport • Created by Tanvir. Made
+        with love for students.
       </p>
     </footer>
   );

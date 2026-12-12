@@ -46,6 +46,7 @@ const DEFAULTS = {
   phone: "",
   address: "",
   github: "",
+  linkedin: "",
   portfolio: "",
   dob: "",
   nationality: "",
@@ -97,6 +98,7 @@ function CvBuilderInner() {
   const [hydrated, setHydrated] = useState(false);
   const dataRef = useRef(data);
   dataRef.current = data;
+  const clearedRef = useRef(false);
 
   useEffect(() => {
     const param = searchParams.get("template");
@@ -125,6 +127,7 @@ function CvBuilderInner() {
   // tab close or browser restart never loses work.
   useEffect(() => {
     if (!hydrated) return;
+    clearedRef.current = false;
     const t = setTimeout(() => saveDraft(CV_DRAFT_KEY, data), 300);
     return () => clearTimeout(t);
   }, [data, hydrated]);
@@ -132,7 +135,9 @@ function CvBuilderInner() {
   // Flush the latest edit immediately when the page is leaving.
   useEffect(() => {
     if (!hydrated) return;
-    const flush = () => saveDraft(CV_DRAFT_KEY, dataRef.current);
+    const flush = () => {
+      if (!clearedRef.current) saveDraft(CV_DRAFT_KEY, dataRef.current);
+    };
     window.addEventListener("pagehide", flush);
     window.addEventListener("beforeunload", flush);
     return () => {
@@ -178,6 +183,8 @@ function CvBuilderInner() {
     setDownloading(true);
     try {
       await downloadPdf(previewRef.current, "my-cv.pdf", "A4");
+    } catch {
+      setNote("PDF download failed. Please try again.");
     } finally {
       setDownloading(false);
     }
@@ -224,6 +231,8 @@ function CvBuilderInner() {
             </Field>
             <Field label="Email">
               <input
+                type="email"
+                autoComplete="email"
                 className={inputCls}
                 placeholder="you@example.com"
                 value={data.email}
@@ -232,6 +241,8 @@ function CvBuilderInner() {
             </Field>
             <Field label="Phone">
               <input
+                type="tel"
+                autoComplete="tel"
                 className={inputCls}
                 placeholder="+880 1XXX-XXXXXX"
                 value={data.phone}
@@ -248,14 +259,28 @@ function CvBuilderInner() {
             </Field>
             <Field label="GitHub">
               <input
+                type="url"
+                inputMode="url"
                 className={inputCls}
                 placeholder="github.com/username"
                 value={data.github}
                 onChange={(e) => set("github", e.target.value)}
               />
             </Field>
+            <Field label="LinkedIn">
+              <input
+                type="url"
+                inputMode="url"
+                className={inputCls}
+                placeholder="linkedin.com/in/username"
+                value={data.linkedin || ""}
+                onChange={(e) => set("linkedin", e.target.value)}
+              />
+            </Field>
             <Field label="Portfolio / Website">
               <input
+                type="url"
+                inputMode="url"
                 className={inputCls}
                 placeholder="your-site.com"
                 value={data.portfolio}
@@ -682,7 +707,10 @@ function CvBuilderInner() {
               type="button"
               onClick={() => {
                 clearDraft(CV_DRAFT_KEY);
-                setNote("Saved draft cleared.");
+                clearedRef.current = true;
+                setNote(
+                  "Saved draft cleared. It will auto-save again when you edit.",
+                );
               }}
               className="inline-flex items-center gap-2 rounded-full border border-red-300 px-5 py-3 text-sm font-semibold text-red-500 hover:bg-red-50"
             >

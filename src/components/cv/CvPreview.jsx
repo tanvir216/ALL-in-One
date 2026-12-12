@@ -51,17 +51,49 @@ const CvPreview = forwardRef(function CvPreview({ data }, ref) {
           : "rounded-xl";
   const photoSize = data.photoSize || 96;
 
-  const contact = [
-    data.email,
-    data.phone,
-    data.address,
-    data.github,
-    data.portfolio,
-  ]
-    .filter(Boolean)
-    .join("  •  ");
+  // Contact line: links show as short labels (GitHub / LinkedIn / Portfolio)
+  // instead of the full URL, and stay clickable in the preview.
+  const hrefOf = (url) =>
+    /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
+  const contactItems = [
+    data.email && { label: data.email, href: `mailto:${data.email}` },
+    data.phone && {
+      label: data.phone,
+      href: `tel:${data.phone.replace(/[^+\d]/g, "")}`,
+    },
+    data.address && { label: data.address },
+    data.github && { label: "GitHub", href: hrefOf(data.github) },
+    data.linkedin && { label: "LinkedIn", href: hrefOf(data.linkedin) },
+    data.portfolio && { label: "Portfolio", href: hrefOf(data.portfolio) },
+  ].filter(Boolean);
+  const contact = contactItems.map((item, i) => (
+    <span key={`${item.label}-${i}`}>
+      {i > 0 && "  •  "}
+      {item.href ? (
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noreferrer"
+          title={item.href}
+          className="font-semibold underline decoration-dotted underline-offset-2"
+          style={{ color: "inherit" }}
+        >
+          {item.label}
+        </a>
+      ) : (
+        item.label
+      )}
+    </span>
+  ));
+  const dobText = data.dob
+    ? new Date(`${data.dob}T00:00:00`).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
   const personalExtra = [
-    data.dob ? `DOB: ${data.dob}` : "",
+    dobText ? `DOB: ${dobText}` : "",
     data.nationality ? `Nationality: ${data.nationality}` : "",
   ]
     .filter(Boolean)
@@ -260,13 +292,15 @@ const CvPreview = forwardRef(function CvPreview({ data }, ref) {
           >
             {data.name || "Your Name"}
           </h1>
-          <p
-            className="mt-1 text-base font-medium"
-            style={{ color: layout === "executive" ? "#FFE4CC" : accent }}
-          >
-            {data.title || "Your Title"}
-          </p>
-          {contact && (
+          {data.title && (
+            <p
+              className="mt-1 text-base font-medium"
+              style={{ color: layout === "executive" ? "#FFE4CC" : accent }}
+            >
+              {data.title}
+            </p>
+          )}
+          {contactItems.length > 0 && (
             <p
               className="mt-1 text-xs"
               style={{ color: layout === "executive" ? "#FFE4CC" : "#64748b" }}
@@ -304,15 +338,26 @@ const CvPreview = forwardRef(function CvPreview({ data }, ref) {
           <h1 className="mt-3 text-xl font-bold leading-tight">
             {data.name || "Your Name"}
           </h1>
-          <p className="text-sm opacity-90">{data.title || "Your Title"}</p>
+          {data.title && <p className="text-sm opacity-90">{data.title}</p>}
           <div className="mt-4 space-y-1 text-xs opacity-90">
-            {[data.email, data.phone, data.address, data.github, data.portfolio]
-              .filter(Boolean)
-              .map((c) => (
-                <p key={c} className="break-words">
-                  {c}
-                </p>
-              ))}
+            {contactItems.map((item, i) => (
+              <p key={`${item.label}-${i}`} className="break-words">
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={item.href}
+                    className="font-semibold underline decoration-dotted underline-offset-2"
+                    style={{ color: "inherit" }}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  item.label
+                )}
+              </p>
+            ))}
           </div>
           {visible("skills") && lines(data.skills).length > 0 && (
             <div className="mt-5">

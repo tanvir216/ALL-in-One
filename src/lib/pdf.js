@@ -42,12 +42,36 @@ export async function downloadPdf(element, fileName, pageSize = "A4") {
   pdf.save(fileName);
 }
 
-/** Read an uploaded image file and return a data URL for the preview. */
+/** Read an uploaded image file and return a data URL for the preview.
+ *  Large photos are resized (max 900px) so drafts stay small enough
+ *  for localStorage auto-save. PNG keeps its transparency (logos). */
 export function readImageFile(file) {
   return new Promise((resolve) => {
     if (!file) return resolve(null);
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => resolve(null);
+    reader.onload = () => {
+      const original = reader.result;
+      const img = new Image();
+      img.onerror = () => resolve(original);
+      img.onload = () => {
+        const MAX = 900;
+        const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+        if (scale === 1) return resolve(original);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas
+          .getContext("2d")
+          .drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(
+          file.type === "image/png"
+            ? canvas.toDataURL("image/png")
+            : canvas.toDataURL("image/jpeg", 0.85),
+        );
+      };
+      img.src = original;
+    };
     reader.readAsDataURL(file);
   });
 }

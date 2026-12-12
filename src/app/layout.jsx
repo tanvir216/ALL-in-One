@@ -4,9 +4,35 @@ import Footer from "../components/Footer.jsx";
 import { SITE } from "../lib/config.js";
 
 export const metadata = {
-  title: "VersityReport — University Document Builder",
+  metadataBase: new URL(SITE.url),
+  title: {
+    default: "VersityReport — University Document Builder",
+    template: "%s | VersityReport",
+  },
   description: SITE.description,
+  keywords: [
+    "cover page maker",
+    "CV builder",
+    "CGPA calculator",
+    "PDF tools",
+    "university document builder",
+    "Bangladesh students",
+  ],
+  authors: [{ name: "Tanvir" }],
   icons: { icon: "/favicon.svg" },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title: "VersityReport — University Document Builder",
+    description: SITE.description,
+    url: SITE.url,
+  },
+  twitter: {
+    card: "summary",
+    title: "VersityReport — University Document Builder",
+    description: SITE.description,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }) {

@@ -1,10 +1,10 @@
 export const SITE = {
   name: "VersityReport",
   tagline: "University Document Builder",
-  url: "https://versityreport.lovable.app",
+  url: "https://all-in-one-eight-pied.vercel.app",
   description:
     "Create stunning cover pages, professional CVs, and calculate your CGPA — free, no sign-up, no watermarks.",
-  year: 2025,
+  year: new Date().getFullYear(),
 };
 
 // Feature flags. All true in the free version.
