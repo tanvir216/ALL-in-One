@@ -37,8 +37,10 @@ let pdfjsLib = null;
 export async function getPdfjs() {
   if (pdfjsLib) return pdfjsLib;
   const mod = await import("pdfjs-dist");
-  mod.GlobalWorkerOptions.workerSrc =
-    "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs";
+  // Load the worker at the exact same version as the installed API
+  // (mod.version). A hard-coded older CDN version broke every
+  // PDF-reading tool when the package updated.
+  mod.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${mod.version}/build/pdf.worker.min.mjs`;
   pdfjsLib = mod;
   return mod;
 }
