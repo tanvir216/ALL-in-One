@@ -76,64 +76,68 @@ export default function Header() {
           </button>
         </span>
         {open && grouped && (
-          <div className="absolute left-1/2 top-full z-50 mt-2 max-h-[70vh] w-[560px] -translate-x-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-navy-950/10">
-            <div className="grid grid-cols-2 gap-x-4">
-              {toolsByCategory().map((group) => (
-                <div key={group.category} className="mb-3 break-inside-avoid">
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    {group.category}
-                  </p>
-                  {group.tools.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setOpenMenu(null)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition hover:bg-orange-50"
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-500">
-                        <item.icon size={14} />
-                      </span>
-                      <span className="text-sm font-semibold text-navy-950">
-                        {item.title}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ))}
+          <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
+            <div className="max-h-[70vh] w-[560px] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-navy-950/10">
+              <div className="grid grid-cols-2 gap-x-4">
+                {toolsByCategory().map((group) => (
+                  <div key={group.category} className="mb-3 break-inside-avoid">
+                    <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      {group.category}
+                    </p>
+                    {group.tools.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpenMenu(null)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition hover:bg-orange-50"
+                      >
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-500">
+                          <item.icon size={14} />
+                        </span>
+                        <span className="text-sm font-semibold text-navy-950">
+                          {item.title}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <Link
+                href="/tools"
+                onClick={() => setOpenMenu(null)}
+                className="mt-1 block rounded-xl bg-navy-950 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-navy-700"
+              >
+                See all tools →
+              </Link>
             </div>
-            <Link
-              href="/tools"
-              onClick={() => setOpenMenu(null)}
-              className="mt-1 block rounded-xl bg-navy-950 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-navy-700"
-            >
-              See all tools →
-            </Link>
           </div>
         )}
         {open && !grouped && (
-          <div className="absolute left-1/2 top-full z-50 mt-2 w-72 -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-navy-950/10">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpenMenu(null)}
-                className="flex items-start gap-3 rounded-xl px-3 py-2 transition hover:bg-orange-50"
-              >
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-500">
-                  <item.icon size={16} />
-                </span>
-                <span>
-                  <span className="block text-sm font-semibold text-navy-950">
-                    {item.label}
+          <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
+            <div className="w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-navy-950/10">
+              {items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpenMenu(null)}
+                  className="flex items-start gap-3 rounded-xl px-3 py-2 transition hover:bg-orange-50"
+                >
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-500">
+                    <item.icon size={16} />
                   </span>
-                  {item.text && (
-                    <span className="block text-xs text-slate-500">
-                      {item.text}
+                  <span>
+                    <span className="block text-sm font-semibold text-navy-950">
+                      {item.label}
                     </span>
-                  )}
-                </span>
-              </Link>
-            ))}
+                    {item.text && (
+                      <span className="block text-xs text-slate-500">
+                        {item.text}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </div>
