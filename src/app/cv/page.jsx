@@ -36,6 +36,7 @@ import {
   Collapsible,
   Toggle,
   Swatches,
+  ImageUpload,
   inputCls,
 } from "../../components/FormControls.jsx";
 
@@ -303,14 +304,12 @@ function CvBuilderInner() {
                 onChange={(e) => set("nationality", e.target.value)}
               />
             </Field>
-            <Field label="Photo">
-              <input
-                type="file"
-                accept="image/*"
-                className={inputCls}
-                onChange={(e) => handlePhoto(e.target.files[0])}
-              />
-            </Field>
+            <ImageUpload
+              label="Photo"
+              value={data.photo}
+              onChange={handlePhoto}
+              onRemove={() => set("photo", null)}
+            />
           </div>
 
           <Field label="Career Objective">

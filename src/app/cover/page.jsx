@@ -32,6 +32,7 @@ import {
   Collapsible,
   Toggle,
   Swatches,
+  ImageUpload,
   inputCls,
 } from "../../components/FormControls.jsx";
 
@@ -220,14 +221,12 @@ function CoverBuilderInner() {
                 onChange={(e) => set("date", e.target.value)}
               />
             </Field>
-            <Field label="University Logo">
-              <input
-                type="file"
-                accept="image/*"
-                className={inputCls}
-                onChange={(e) => handleFile("logo", e.target.files[0])}
-              />
-            </Field>
+            <ImageUpload
+              label="University Logo"
+              value={data.logo}
+              onChange={(file) => handleFile("logo", file)}
+              onRemove={() => set("logo", null)}
+            />
             <Field label="University Name">
               <input
                 className={inputCls}
@@ -327,14 +326,12 @@ function CoverBuilderInner() {
                 onChange={(e) => set("designation", e.target.value)}
               />
             </Field>
-            <Field label="Upload Photo">
-              <input
-                type="file"
-                accept="image/*"
-                className={inputCls}
-                onChange={(e) => handleFile("photo", e.target.files[0])}
-              />
-            </Field>
+            <ImageUpload
+              label="Upload Photo"
+              value={data.photo}
+              onChange={(file) => handleFile("photo", file)}
+              onRemove={() => set("photo", null)}
+            />
             <Field label={`Logo Size (${data.logoSize}px)`}>
               <input
                 type="range"
