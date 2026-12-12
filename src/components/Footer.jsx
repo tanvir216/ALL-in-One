@@ -1,5 +1,5 @@
 // Footer.jsx — footer shown on every page (in layout.jsx).
-import Link from 'next/link'
+import Link from "next/link";
 
 export default function Footer() {
   return (
@@ -16,20 +16,56 @@ export default function Footer() {
         <div>
           <p className="font-semibold text-navy-950">Tools</p>
           <ul className="mt-2 space-y-1 text-sm text-slate-500">
-            <li><Link className="hover:text-brand-500" href="/cover">Cover Page Builder</Link></li>
-            <li><Link className="hover:text-brand-500" href="/cv">CV Builder</Link></li>
-            <li><Link className="hover:text-brand-500" href="/cgpa">CGPA Calculator</Link></li>
-            <li><Link className="hover:text-brand-500" href="/tools">PDF Tools (Merge, Split, Compress…)</Link></li>
+            <li>
+              <Link className="hover:text-brand-500" href="/cover">
+                Cover Page Builder
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/cv">
+                CV Builder
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/cgpa">
+                CGPA Calculator
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/tools">
+                PDF Tools (Merge, Split, Compress…)
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
           <p className="font-semibold text-navy-950">Quick Links</p>
           <ul className="mt-2 space-y-1 text-sm text-slate-500">
-            <li><Link className="hover:text-brand-500" href="/">Home</Link></li>
-            <li><Link className="hover:text-brand-500" href="/templates">Templates</Link></li>
-            <li><Link className="hover:text-brand-500" href="/cover">Cover Page</Link></li>
-            <li><Link className="hover:text-brand-500" href="/cv">CV Builder</Link></li>
-            <li><Link className="hover:text-brand-500" href="/cgpa">CGPA Calculator</Link></li>
+            <li>
+              <Link className="hover:text-brand-500" href="/">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/templates">
+                Templates
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/cover">
+                Cover Page
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/cv">
+                CV Builder
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-brand-500" href="/cgpa">
+                CGPA Calculator
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
@@ -37,5 +73,5 @@ export default function Footer() {
         © 2025 VersityReport • Created by Tanvir. Made with love for students.
       </p>
     </footer>
-  )
+  );
 }

@@ -37,8 +37,29 @@ textarea:focus {
   outline-color: #f97316;
 }
 
+/* ---- Builder pages: form and live preview scroll separately (desktop) ---- */
+.builder-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #fdba74 transparent;
+}
+.builder-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.builder-scroll::-webkit-scrollbar-thumb {
+  background: #fdba74;
+  border-radius: 999px;
+}
+.builder-scroll::-webkit-scrollbar-thumb:hover {
+  background: #fb923c;
+}
+
 /* ---- Print: only the live preview page prints, not the form ---- */
 @media print {
+  .builder-scroll {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
   body * {
     visibility: hidden;
   }

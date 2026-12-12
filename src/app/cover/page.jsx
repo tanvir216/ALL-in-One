@@ -179,7 +179,7 @@ function CoverBuilderInner() {
       )}
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_480px]">
-        <div className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="builder-scroll space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain">
           {/* ---- Details ---- */}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Submission Date">
@@ -616,7 +616,7 @@ function CoverBuilderInner() {
         </div>
 
         {/* ============ LIVE PREVIEW ============ */}
-        <div className="lg:sticky lg:top-20">
+        <div className="builder-scroll lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-2 lg:pb-4">
           <p className="mb-2 text-center text-xs font-bold tracking-widest text-slate-500">
             LIVE PREVIEW — {data.design} · {data.pageSize}
           </p>
