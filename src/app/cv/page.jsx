@@ -94,6 +94,9 @@ function CvBuilderInner() {
   const [downloading, setDownloading] = useState(false);
   const [note, setNote] = useState("");
   const [data, setData] = useState(DEFAULTS);
+  const [hydrated, setHydrated] = useState(false);
+  const dataRef = useRef(data);
+  dataRef.current = data;
 
   useEffect(() => {
     const param = searchParams.get("template");
@@ -114,8 +117,29 @@ function CvBuilderInner() {
       setData(base);
       setNote("Draft restored from this browser.");
     }
+    setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Auto-save: every edit is saved to this browser, so a reload,
+  // tab close or browser restart never loses work.
+  useEffect(() => {
+    if (!hydrated) return;
+    const t = setTimeout(() => saveDraft(CV_DRAFT_KEY, data), 300);
+    return () => clearTimeout(t);
+  }, [data, hydrated]);
+
+  // Flush the latest edit immediately when the page is leaving.
+  useEffect(() => {
+    if (!hydrated) return;
+    const flush = () => saveDraft(CV_DRAFT_KEY, dataRef.current);
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [hydrated]);
 
   const set = (key, value) => setData((d) => ({ ...d, [key]: value }));
   const setShow = (key, value) =>
@@ -672,8 +696,8 @@ function CvBuilderInner() {
             </Link>
           </div>
           <p className="text-xs text-slate-500">
-            Drafts are saved only in this browser (localStorage). Nothing is
-            sent to a server.
+            Your work auto-saves in this browser as you type — a reload or
+            restart will not delete it. Nothing is sent to a server.
           </p>
         </div>
 

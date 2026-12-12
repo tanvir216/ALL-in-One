@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, Printer, Save, FolderOpen, Trash2, Target } from "lucide-react";
 import { saveDraft, loadDraft, clearDraft } from "../../lib/pdf.js";
@@ -45,6 +45,9 @@ export default function CgpaCalculator() {
   const [targetCgpa, setTargetCgpa] = useState(3.75);
   const [futureCredits, setFutureCredits] = useState(15);
   const [note, setNote] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+  const draftRef = useRef({ semesters, targetCgpa, futureCredits });
+  draftRef.current = { semesters, targetCgpa, futureCredits };
 
   useEffect(() => {
     const draft = loadDraft(CGPA_DRAFT_KEY);
@@ -54,8 +57,32 @@ export default function CgpaCalculator() {
       if (draft.futureCredits) setFutureCredits(draft.futureCredits);
       setNote("Draft restored from this browser.");
     }
+    setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Auto-save: every edit is saved to this browser, so a reload,
+  // tab close or browser restart never loses work.
+  useEffect(() => {
+    if (!hydrated) return;
+    const t = setTimeout(
+      () => saveDraft(CGPA_DRAFT_KEY, { semesters, targetCgpa, futureCredits }),
+      300,
+    );
+    return () => clearTimeout(t);
+  }, [semesters, targetCgpa, futureCredits, hydrated]);
+
+  // Flush the latest edit immediately when the page is leaving.
+  useEffect(() => {
+    if (!hydrated) return;
+    const flush = () => saveDraft(CGPA_DRAFT_KEY, draftRef.current);
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [hydrated]);
 
   const totals = useMemo(() => {
     let credits = 0;
