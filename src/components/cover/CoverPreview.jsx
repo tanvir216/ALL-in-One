@@ -19,6 +19,20 @@ function formatDate(iso) {
   });
 }
 
+// Box colours. "Classic Black/Green" matches the sample cover:
+// a black bordered box and a light-green Submitted By / To header.
+const BOX_THEMES = {
+  "Classic Black/Green": {
+    border: "#111827",
+    headerBg: "#dcfce7",
+    shadeBg: "#f0fdf4",
+  },
+  Navy: { border: "#0B1F3A", headerBg: "#dbeafe", shadeBg: "#eff6ff" },
+  Green: { border: "#16a34a", headerBg: "#dcfce7", shadeBg: "#f0fdf4" },
+  Orange: { border: "#ea580c", headerBg: "#ffedd5", shadeBg: "#fff7ed" },
+  Purple: { border: "#9333ea", headerBg: "#f3e8ff", shadeBg: "#faf5ff" },
+};
+
 const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
   const design = COVER_DESIGNS[data.design] || COVER_DESIGNS.Classic;
   const layout = design.layout;
@@ -79,20 +93,28 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
     layout === "blueprint" ? "#ffffff" : isDarkLayout ? "#f8fafc" : textColor;
   const pageMuted = layout === "blueprint" ? "#FFE4CC" : mutedColor;
 
-  const align = (data.textAlign || "Center").toLowerCase();
-  const justify =
-    align === "center"
+  // ---- Per-item alignment: every item can go Left / Center / Right ----
+  const logoFallback =
+    data.logoPosition === "Top Left"
+      ? "Left"
+      : data.logoPosition === "Top Right"
+        ? "Right"
+        : "Center";
+  const alignOf = (key) =>
+    (
+      data.align?.[key] ||
+      (key === "logo" ? logoFallback : data.textAlign) ||
+      "Center"
+    ).toLowerCase();
+  const justifyOf = (key) => {
+    const a = alignOf(key);
+    return a === "center"
       ? "center"
-      : align === "right"
+      : a === "right"
         ? "flex-end"
         : "flex-start";
-  const logoPos = data.logoPosition || "Top Center";
-  const logoJustify =
-    logoPos === "Top Left"
-      ? "flex-start"
-      : logoPos === "Top Right"
-        ? "flex-end"
-        : "center";
+  };
+
   const show = data.show || {};
   const showLogo = show.logo !== false;
   const showPhoto = show.photo !== false;
@@ -108,6 +130,181 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
       : data.headerStyle === "Capitalize"
         ? uni.replace(/\b\w/g, (c) => c.toUpperCase())
         : uni;
+
+  // ---- Box styles ----
+  const theme =
+    data.boxTheme === "Accent Colour"
+      ? {
+          border: data.accent,
+          headerBg: `${data.accent}2b`,
+          shadeBg: `${data.accent}14`,
+        }
+      : BOX_THEMES[data.boxTheme] || BOX_THEMES["Classic Black/Green"];
+  const boxBorder =
+    isDark && theme.border === "#111827" ? "#f8fafc" : theme.border;
+  const boxHeaderBg = isDark ? "rgba(255,255,255,0.14)" : theme.headerBg;
+  const boxShadeBg = isDark ? "rgba(255,255,255,0.07)" : theme.shadeBg;
+
+  const boxStyleFor = (styleName) => {
+    switch (styleName) {
+      case "Simple Box":
+      case "Simple Boxes":
+        return { border: `1.5px solid ${boxBorder}` };
+      case "Double Box":
+        return { border: `5px double ${boxBorder}` };
+      case "Shaded Box":
+      case "Shaded Boxes":
+        return {
+          border: `1.5px solid ${boxBorder}`,
+          backgroundColor: boxShadeBg,
+        };
+      case "Rounded Box":
+      case "Rounded Boxes":
+        return {
+          border: `1.5px solid ${boxBorder}`,
+          borderRadius: 14,
+          backgroundColor: boxShadeBg,
+        };
+      default:
+        return {};
+    }
+  };
+
+  const titleBox = data.titleBox || "None";
+  const courseStyle = data.courseStyle || "One Line";
+  const submittedBox = data.submittedBox || "None";
+  const courseInLines = courseStyle !== "One Line";
+  const courseInBox =
+    courseStyle === "Simple Box" ||
+    courseStyle === "Shaded Box" ||
+    courseStyle === "Rounded Box";
+
+  const divider = (className) => (
+    <div
+      className={`flex ${className}`}
+      style={{ justifyContent: justifyOf("divider") }}
+    >
+      <div className="h-px w-24" style={{ backgroundColor: data.accent }} />
+    </div>
+  );
+
+  // Lines shown inside the Submitted By / Submitted To boxes,
+  // like the sample cover (Name, ID, Batch, Semester / Instructor...).
+  const submittedByLines = (
+    <>
+      <p>
+        <strong>Name:</strong> {data.studentName || "Your Name"}
+      </p>
+      {data.studentId && (
+        <p>
+          <strong>ID:</strong> {data.studentId}
+        </p>
+      )}
+      {data.batch && (
+        <p>
+          <strong>Batch:</strong> {data.batch}
+        </p>
+      )}
+      {data.semester && (
+        <p>
+          <strong>Semester:</strong> {data.semester}
+        </p>
+      )}
+      {data.section && (
+        <p>
+          <strong>Section:</strong> {data.section}
+        </p>
+      )}
+    </>
+  );
+  const submittedToLines = (
+    <>
+      <p>
+        <strong>Instructor:</strong> {data.teacherName || "Teacher Name"}
+      </p>
+      {data.designation && (
+        <p>
+          <strong>Designation:</strong> {data.designation}
+        </p>
+      )}
+      {data.department && <p>Department of {data.department}</p>}
+    </>
+  );
+
+  const renderSubmittedBox = () => {
+    if (submittedBox === "Table Box") {
+      return (
+        <div className="text-sm" style={{ border: `1.5px solid ${boxBorder}` }}>
+          <div
+            className="grid grid-cols-2"
+            style={{ borderBottom: `1.5px solid ${boxBorder}` }}
+          >
+            <p
+              className="px-3 py-2 text-center font-bold"
+              style={{
+                backgroundColor: boxHeaderBg,
+                borderRight: `1.5px solid ${boxBorder}`,
+              }}
+            >
+              Submitted By
+            </p>
+            <p
+              className="px-3 py-2 text-center font-bold"
+              style={{ backgroundColor: boxHeaderBg }}
+            >
+              Submitted To
+            </p>
+          </div>
+          <div className="grid grid-cols-2">
+            <div
+              className="px-4 py-3"
+              style={{
+                borderRight: `1.5px solid ${boxBorder}`,
+                textAlign: alignOf("submittedBy"),
+                minHeight: 112,
+              }}
+            >
+              {submittedByLines}
+            </div>
+            <div
+              className="px-4 py-3"
+              style={{
+                textAlign: alignOf("submittedTo"),
+                minHeight: 112,
+              }}
+            >
+              {submittedToLines}
+            </div>
+          </div>
+        </div>
+      );
+    }
+    // Simple / Shaded / Rounded: two separate boxes side by side.
+    return (
+      <div className="grid grid-cols-2 gap-3 text-sm">
+        <div
+          className="px-4 py-3"
+          style={{
+            ...boxStyleFor(submittedBox),
+            textAlign: alignOf("submittedBy"),
+          }}
+        >
+          <p className="mb-2 text-center font-bold">Submitted By</p>
+          {submittedByLines}
+        </div>
+        <div
+          className="px-4 py-3"
+          style={{
+            ...boxStyleFor(submittedBox),
+            textAlign: alignOf("submittedTo"),
+          }}
+        >
+          <p className="mb-2 text-center font-bold">Submitted To</p>
+          {submittedToLines}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div
@@ -149,8 +346,8 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
         layout === "sunset" ||
         layout === "gold") && (
         <div
-          className="w-full py-4 text-center"
-          style={{ background: bannerGradient }}
+          className="w-full px-4 py-4"
+          style={{ background: bannerGradient, textAlign: alignOf("type") }}
         >
           <span className="text-xs font-bold tracking-[0.3em] text-white">
             {(data.type || "Assignment").toUpperCase()}
@@ -176,10 +373,10 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
 
       <div
         className={`flex h-full flex-col ${PAGE_MARGINS[data.pageMargin] || PAGE_MARGINS.Normal}`}
-        style={{ textAlign: align, ...fontStyle }}
+        style={{ textAlign: alignOf("university"), ...fontStyle }}
       >
         {showLogo && (
-          <div className="flex" style={{ justifyContent: logoJustify }}>
+          <div className="flex" style={{ justifyContent: justifyOf("logo") }}>
             {data.logo ? (
               <img
                 src={data.logo}
@@ -213,51 +410,105 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
             style={{
               textTransform: headerTransform,
               fontVariant: headerVariant,
+              textAlign: alignOf("university"),
             }}
           >
             {uniStyled}
           </p>
           {showDept && (
-            <p className="mt-1 text-sm" style={{ color: pageMuted }}>
+            <p
+              className="mt-1 text-sm"
+              style={{ color: pageMuted, textAlign: alignOf("department") }}
+            >
               {data.department
                 ? `Department of ${data.department}`
                 : "Department Name"}
             </p>
           )}
           {showSem && data.semester && (
-            <p className="text-xs" style={{ color: pageMuted }}>
+            <p
+              className="text-xs"
+              style={{ color: pageMuted, textAlign: alignOf("department") }}
+            >
               {data.semester}
             </p>
           )}
         </div>
 
-        {showDividers && (
-          <div
-            className="mx-auto my-4 h-px w-24"
-            style={{ backgroundColor: data.accent }}
-          />
-        )}
+        {showDividers && divider("my-4")}
 
         <p
           className="text-xs font-bold tracking-[0.25em]"
-          style={{ color: data.accent }}
+          style={{ color: data.accent, textAlign: alignOf("type") }}
         >
           {(data.type || "Assignment").toUpperCase()}
           {data.section ? `  •  SECTION ${data.section}` : ""}
         </p>
-        <h1
-          className={`mt-2 text-2xl leading-tight ${design.titleClass}`}
-          style={{ color: layout === "blueprint" ? "#fff" : undefined }}
+
+        {/* Title / Topic — optionally inside a box, like the sample */}
+        <div
+          className="mt-2 flex"
+          style={{ justifyContent: justifyOf("title") }}
         >
-          {data.assignmentTitle || "Assignment Title"}
-        </h1>
-        <p className="mt-2 text-sm font-semibold" style={{ color: pageMuted }}>
-          {data.courseTitle || "Course Title"}
-          {data.courseCode ? `  •  ${data.courseCode}` : ""}
-        </p>
+          <h1
+            className={`text-2xl leading-tight ${design.titleClass} ${
+              titleBox !== "None" ? "px-4 py-3" : ""
+            }`}
+            style={{
+              color: layout === "blueprint" ? "#fff" : undefined,
+              width: titleBox !== "None" ? "86%" : "100%",
+              textAlign: alignOf("title"),
+              ...boxStyleFor(titleBox),
+            }}
+          >
+            {data.assignmentTitle || "Assignment Title"}
+          </h1>
+        </div>
+
+        {/* Course info — one line, separate lines, or inside a box */}
+        <div
+          className="mt-3 flex"
+          style={{ justifyContent: justifyOf("course") }}
+        >
+          {courseInLines ? (
+            <div
+              className={`text-sm ${courseInBox ? "px-4 py-3" : ""}`}
+              style={{
+                width: courseInBox ? "86%" : "auto",
+                maxWidth: "100%",
+                textAlign: alignOf("course"),
+                ...boxStyleFor(courseStyle),
+              }}
+            >
+              <p>
+                <strong>Course Code:</strong> {data.courseCode || "CSE-101"}
+              </p>
+              <p>
+                <strong>Course Title:</strong>{" "}
+                {data.courseTitle || "Course Title"}
+              </p>
+              {showDate && data.date && (
+                <p>
+                  <strong>Date Submission:</strong> {formatDate(data.date)}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p
+              className="w-full text-sm font-semibold"
+              style={{ color: pageMuted, textAlign: alignOf("course") }}
+            >
+              {data.courseTitle || "Course Title"}
+              {data.courseCode ? `  •  ${data.courseCode}` : ""}
+            </p>
+          )}
+        </div>
 
         {showPhoto && data.photo && (
-          <div className="mt-4 flex justify-center">
+          <div
+            className="mt-4 flex"
+            style={{ justifyContent: justifyOf("photo") }}
+          >
             <img
               src={data.photo}
               alt="Student"
@@ -267,23 +518,22 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
         )}
 
         <div className="mt-auto">
-          {showDividers && (
+          {showDividers && divider("mb-4")}
+          {submittedBox !== "None" ? (
+            renderSubmittedBox()
+          ) : layout === "modern" ? (
             <div
-              className="mx-auto mb-4 h-px w-24"
-              style={{ backgroundColor: data.accent }}
-            />
-          )}
-          {layout === "modern" ? (
-            <div
-              className="rounded-xl border-l-4 p-3 text-left text-sm"
+              className="rounded-xl border-l-4 p-3 text-sm"
               style={{
                 borderColor: data.accent,
                 backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "#f8fafc",
+                textAlign: alignOf("submittedBy"),
               }}
             >
               <p>
                 <strong>Submitted By:</strong> {data.studentName || "Your Name"}
                 {data.studentId ? ` (${data.studentId})` : ""}
+                {data.batch ? ` • Batch: ${data.batch}` : ""}
               </p>
               <p className="mt-1">
                 <strong>Submitted To:</strong>{" "}
@@ -292,7 +542,7 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
+              <div style={{ textAlign: alignOf("submittedBy") }}>
                 <p
                   className="text-xs font-bold tracking-wider"
                   style={{ color: data.accent }}
@@ -305,8 +555,11 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
                 {data.studentId && (
                   <p style={{ color: pageMuted }}>ID: {data.studentId}</p>
                 )}
+                {data.batch && (
+                  <p style={{ color: pageMuted }}>Batch: {data.batch}</p>
+                )}
               </div>
-              <div>
+              <div style={{ textAlign: alignOf("submittedTo") }}>
                 <p
                   className="text-xs font-bold tracking-wider"
                   style={{ color: data.accent }}
@@ -320,8 +573,13 @@ const CoverPreview = forwardRef(function CoverPreview({ data }, ref) {
               </div>
             </div>
           )}
-          {showDate && data.date && (
-            <p className="mt-4 text-xs" style={{ color: pageMuted }}>
+          {/* In Lines/Box course style the date already sits with the
+              course info, so it is not repeated at the bottom. */}
+          {showDate && data.date && !courseInLines && (
+            <p
+              className="mt-4 text-xs"
+              style={{ color: pageMuted, textAlign: alignOf("date") }}
+            >
               Submission Date: {formatDate(data.date)}
             </p>
           )}

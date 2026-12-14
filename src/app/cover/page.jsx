@@ -57,7 +57,52 @@ const BORDER_STYLES = [
   "Shadow Frame",
   "Elegant Corner",
 ];
-const TEXT_ALIGNS = ["Center", "Left", "Right"];
+const TEXT_ALIGNS = ["Left", "Center", "Right"];
+// Box styles, like the sample cover: the topic inside a bordered box and
+// Submitted By / Submitted To inside a table box with a coloured header.
+const TITLE_BOXES = [
+  "None",
+  "Simple Box",
+  "Double Box",
+  "Shaded Box",
+  "Rounded Box",
+];
+const COURSE_STYLES = [
+  "One Line",
+  "Lines (No Box)",
+  "Simple Box",
+  "Shaded Box",
+  "Rounded Box",
+];
+const SUBMITTED_BOXES = [
+  "None",
+  "Table Box",
+  "Simple Boxes",
+  "Shaded Boxes",
+  "Rounded Boxes",
+];
+const BOX_THEMES = [
+  "Classic Black/Green",
+  "Accent Colour",
+  "Navy",
+  "Green",
+  "Orange",
+  "Purple",
+];
+// Every item on the cover can be moved Left / Center / Right on its own.
+const ALIGN_ITEMS = [
+  ["university", "University Name"],
+  ["department", "Department"],
+  ["logo", "Logo"],
+  ["divider", "Divider Line"],
+  ["type", "Type (Assignment)"],
+  ["title", "Title / Topic"],
+  ["course", "Course Info"],
+  ["photo", "Photo"],
+  ["submittedBy", "Submitted By"],
+  ["submittedTo", "Submitted To"],
+  ["date", "Date"],
+];
 const BG_PATTERNS = [
   "Plain White",
   "Subtle Dots",
@@ -69,7 +114,6 @@ const BG_PATTERNS = [
 ];
 const LINE_SPACINGS = ["Tight", "Normal", "Relaxed", "Loose"];
 const HEADER_STYLES = ["Normal", "UPPERCASE", "Capitalize", "Small Caps"];
-const LOGO_POSITIONS = ["Top Center", "Top Left", "Top Right"];
 const PAGE_MARGINS = ["Narrow", "Normal", "Wide"];
 
 const DEFAULTS = {
@@ -81,6 +125,7 @@ const DEFAULTS = {
   assignmentTitle: "",
   type: "Assignment",
   section: "",
+  batch: "",
   studentName: "",
   studentId: "",
   teacherName: "",
@@ -97,6 +142,23 @@ const DEFAULTS = {
   bgColor: "#ffffff",
   borderStyle: "None",
   textAlign: "Center",
+  titleBox: "None",
+  courseStyle: "One Line",
+  submittedBox: "None",
+  boxTheme: "Classic Black/Green",
+  align: {
+    university: "Center",
+    department: "Center",
+    logo: "Center",
+    divider: "Center",
+    type: "Center",
+    title: "Center",
+    course: "Center",
+    photo: "Center",
+    submittedBy: "Center",
+    submittedTo: "Center",
+    date: "Center",
+  },
   bgPattern: "Plain White",
   lineSpacing: "Normal",
   headerStyle: "Normal",
@@ -114,6 +176,30 @@ const DEFAULTS = {
   },
 };
 
+// Old drafts only had one global Text Align and a Logo Position.
+// Turn those into per-item alignment so nothing moves after the update.
+function normalizeCoverData(draft) {
+  if (!draft) return DEFAULTS;
+  const baseAlign = TEXT_ALIGNS.includes(draft.textAlign)
+    ? draft.textAlign
+    : "Center";
+  const logoAlign =
+    draft.logoPosition === "Top Left"
+      ? "Left"
+      : draft.logoPosition === "Top Right"
+        ? "Right"
+        : "Center";
+  const inheritedAlign = Object.fromEntries(
+    ALIGN_ITEMS.map(([key]) => [key, key === "logo" ? logoAlign : baseAlign]),
+  );
+  return {
+    ...DEFAULTS,
+    ...draft,
+    show: { ...DEFAULTS.show, ...(draft.show || {}) },
+    align: { ...inheritedAlign, ...(draft.align || {}) },
+  };
+}
+
 function CoverBuilderInner() {
   const searchParams = useSearchParams();
   const previewRef = useRef(null);
@@ -129,13 +215,7 @@ function CoverBuilderInner() {
     const param = searchParams.get("design");
     const paramDesign = param && DESIGN_NAMES.includes(param) ? param : null;
     const draft = loadDraft(COVER_DRAFT_KEY);
-    const base = draft
-      ? {
-          ...DEFAULTS,
-          ...draft,
-          show: { ...DEFAULTS.show, ...(draft.show || {}) },
-        }
-      : DEFAULTS;
+    const base = normalizeCoverData(draft);
     if (paramDesign) {
       setData({ ...base, design: paramDesign });
       setNote(`Design "${paramDesign}" selected.`);
@@ -173,6 +253,38 @@ function CoverBuilderInner() {
   const set = (key, value) => setData((d) => ({ ...d, [key]: value }));
   const setShow = (key, value) =>
     setData((d) => ({ ...d, show: { ...d.show, [key]: value } }));
+  const setAlign = (key, value) =>
+    setData((d) => ({ ...d, align: { ...d.align, [key]: value } }));
+  const setAllAlign = (value) =>
+    setData((d) => ({
+      ...d,
+      textAlign: value,
+      align: Object.fromEntries(ALIGN_ITEMS.map(([key]) => [key, value])),
+    }));
+  // One click to the sample style: topic in a box, course info in lines
+  // on the left, and Submitted By / To in a table box with a green header.
+  const applySampleBoxStyle = () =>
+    setData((d) => ({
+      ...d,
+      titleBox: "Simple Box",
+      courseStyle: "Lines (No Box)",
+      submittedBox: "Table Box",
+      boxTheme: "Classic Black/Green",
+      align: {
+        ...Object.fromEntries(ALIGN_ITEMS.map(([key]) => [key, "Center"])),
+        course: "Left",
+        submittedBy: "Left",
+        submittedTo: "Left",
+        date: "Left",
+      },
+    }));
+  const removeAllBoxes = () =>
+    setData((d) => ({
+      ...d,
+      titleBox: "None",
+      courseStyle: "One Line",
+      submittedBox: "None",
+    }));
 
   async function handleFile(key, file) {
     const url = await readImageFile(file);
@@ -294,6 +406,14 @@ function CoverBuilderInner() {
                 onChange={(e) => set("section", e.target.value)}
               />
             </Field>
+            <Field label="Batch">
+              <input
+                className={inputCls}
+                placeholder="e.g. 30"
+                value={data.batch}
+                onChange={(e) => set("batch", e.target.value)}
+              />
+            </Field>
             <Field label="Student Name">
               <input
                 className={inputCls}
@@ -350,7 +470,103 @@ function CoverBuilderInner() {
               🎨 Full Control
             </h2>
             <div className="space-y-3">
-              <Collapsible title="Colours" defaultOpen>
+              <Collapsible title="Box & Item Alignment" defaultOpen>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={applySampleBoxStyle}
+                    className="rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                  >
+                    Sample Box Style (Topic Box + Table Box)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={removeAllBoxes}
+                    className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-brand-500"
+                  >
+                    Remove All Boxes
+                  </button>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Title / Topic Box">
+                    <select
+                      className={inputCls}
+                      value={data.titleBox}
+                      onChange={(e) => set("titleBox", e.target.value)}
+                    >
+                      {TITLE_BOXES.map((b) => (
+                        <option key={b}>{b}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Course Info Style">
+                    <select
+                      className={inputCls}
+                      value={data.courseStyle}
+                      onChange={(e) => set("courseStyle", e.target.value)}
+                    >
+                      {COURSE_STYLES.map((b) => (
+                        <option key={b}>{b}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Submitted By / To Box">
+                    <select
+                      className={inputCls}
+                      value={data.submittedBox}
+                      onChange={(e) => set("submittedBox", e.target.value)}
+                    >
+                      {SUBMITTED_BOXES.map((b) => (
+                        <option key={b}>{b}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Box Colour">
+                    <select
+                      className={inputCls}
+                      value={data.boxTheme}
+                      onChange={(e) => set("boxTheme", e.target.value)}
+                    >
+                      {BOX_THEMES.map((b) => (
+                        <option key={b}>{b}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <div>
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Move Any Item — Left / Center / Right
+                  </p>
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {TEXT_ALIGNS.map((a) => (
+                      <Pill
+                        key={a}
+                        active={false}
+                        onClick={() => setAllAlign(a)}
+                      >
+                        All Items {a}
+                      </Pill>
+                    ))}
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {ALIGN_ITEMS.map(([key, label]) => (
+                      <Field key={key} label={label}>
+                        <select
+                          className={inputCls}
+                          value={data.align?.[key] || "Center"}
+                          onChange={(e) => setAlign(key, e.target.value)}
+                        >
+                          {TEXT_ALIGNS.map((a) => (
+                            <option key={a}>{a}</option>
+                          ))}
+                        </select>
+                      </Field>
+                    ))}
+                  </div>
+                </div>
+              </Collapsible>
+
+              <Collapsible title="Colours">
                 <Swatches
                   label="Accent Colour"
                   colors={ACCENT_COLORS}
@@ -440,17 +656,6 @@ function CoverBuilderInner() {
                       ))}
                     </select>
                   </Field>
-                  <Field label="Text Align">
-                    <select
-                      className={inputCls}
-                      value={data.textAlign}
-                      onChange={(e) => set("textAlign", e.target.value)}
-                    >
-                      {TEXT_ALIGNS.map((b) => (
-                        <option key={b}>{b}</option>
-                      ))}
-                    </select>
-                  </Field>
                   <Field label="Background Pattern">
                     <select
                       className={inputCls}
@@ -458,17 +663,6 @@ function CoverBuilderInner() {
                       onChange={(e) => set("bgPattern", e.target.value)}
                     >
                       {BG_PATTERNS.map((b) => (
-                        <option key={b}>{b}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Logo Position">
-                    <select
-                      className={inputCls}
-                      value={data.logoPosition}
-                      onChange={(e) => set("logoPosition", e.target.value)}
-                    >
-                      {LOGO_POSITIONS.map((b) => (
                         <option key={b}>{b}</option>
                       ))}
                     </select>
@@ -607,11 +801,7 @@ function CoverBuilderInner() {
               onClick={() => {
                 const d = loadDraft(COVER_DRAFT_KEY);
                 if (d) {
-                  setData({
-                    ...DEFAULTS,
-                    ...d,
-                    show: { ...DEFAULTS.show, ...(d.show || {}) },
-                  });
+                  setData(normalizeCoverData(d));
                   setNote("Draft loaded.");
                 } else setNote("No saved draft found.");
               }}
