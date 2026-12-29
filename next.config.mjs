@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Keep the build strict so real errors are caught, not hidden.
@@ -7,7 +9,7 @@ const nextConfig = {
     if (!isServer) {
       config.plugins.push(
         new webpack.NormalModuleReplacementPlugin(/^node:/, (resource) => {
-          resource.request = new URL('./src/lib/empty-module.js', import.meta.url).pathname
+          resource.request = fileURLToPath(new URL('./src/lib/empty-module.js', import.meta.url))
         })
       )
       config.resolve.fallback = {
