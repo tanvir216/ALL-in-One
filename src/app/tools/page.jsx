@@ -15,7 +15,7 @@ export default function ToolsIndex() {
         PDF Tools
       </h1>
       <p className="mx-auto mt-2 max-w-2xl text-center text-slate-600">
-        Merge, split, compress, convert and more — free, in your browser. Your
+        Merge, split, compress, edit and more — free, in your browser. Your
         files never leave this device.
       </p>
       <p className="mt-3 text-center text-xs font-semibold text-emerald-700">

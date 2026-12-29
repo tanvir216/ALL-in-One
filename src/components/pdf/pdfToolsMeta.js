@@ -2,12 +2,11 @@
 import {
   Combine, Scissors, FileArchive, ImagePlus, FileImage,
   RotateCw, Droplets, ListOrdered, ArrowUpDown,
-  Presentation, FileText, FileSpreadsheet, FileEdit, PenLine,
-  Code, Wrench, ScanLine, ScanText,
-  Files, Crop, ClipboardList, FileCode, Camera, Table,
+  FileEdit, PenLine, Wrench, ScanText,
+  Files, Crop, ClipboardList, Camera,
 } from 'lucide-react'
 
-export const TOOL_CATEGORIES = ['Organize PDF', 'Optimize PDF', 'Convert PDF', 'Edit PDF']
+export const TOOL_CATEGORIES = ['Organize PDF', 'Optimize PDF', 'Image & PDF', 'Edit PDF']
 
 export const PDF_TOOLS = [
   // ---------- Organize PDF ----------
@@ -21,18 +20,8 @@ export const PDF_TOOLS = [
   { slug: 'compress', href: '/tools/compress', icon: FileArchive, category: 'Optimize PDF', title: 'Compress PDF', text: 'Make a PDF smaller while keeping it readable.' },
   { slug: 'repair-pdf', href: '/tools/repair-pdf', icon: Wrench, category: 'Optimize PDF', title: 'Repair PDF', text: 'Rebuild a damaged PDF and recover what can be saved.' },
   // ---------- Convert PDF ----------
-  { slug: 'jpg-to-pdf', href: '/tools/jpg-to-pdf', icon: ImagePlus, category: 'Convert PDF', title: 'JPG / JPEG to PDF', text: 'Turn JPG, JPEG or PNG images into one PDF document.' },
-  { slug: 'pdf-to-jpg', href: '/tools/pdf-to-jpg', icon: FileImage, category: 'Convert PDF', title: 'PDF to JPG', text: 'Convert every PDF page into a JPG image.' },
-  { slug: 'pdf-to-word', href: '/tools/pdf-to-word', icon: FileText, category: 'Convert PDF', title: 'PDF to Word', text: 'Extract the text of a PDF into an editable Word file.' },
-  { slug: 'word-to-pdf', href: '/tools/word-to-pdf', icon: FileText, category: 'Convert PDF', title: 'Word to PDF', text: 'Convert a Word document into a PDF.' },
-  { slug: 'pdf-to-pptx', href: '/tools/pdf-to-pptx', icon: Presentation, category: 'Convert PDF', title: 'PDF to PowerPoint', text: 'Turn every PDF page into a PowerPoint slide.' },
-  { slug: 'ppt-to-pdf', href: '/tools/ppt-to-pdf', icon: Presentation, category: 'Convert PDF', title: 'PowerPoint to PDF', text: 'Convert a PowerPoint file into a PDF.' },
-  { slug: 'word-to-pptx', href: '/tools/word-to-pptx', icon: Presentation, category: 'Convert PDF', title: 'Word to PowerPoint', text: 'Turn a Word document into a slide deck.' },
-  { slug: 'pdf-to-excel', href: '/tools/pdf-to-excel', icon: Table, category: 'Convert PDF', title: 'PDF to Excel', text: 'Pull the text of a PDF into an Excel spreadsheet.' },
-  { slug: 'excel-to-pdf', href: '/tools/excel-to-pdf', icon: FileSpreadsheet, category: 'Convert PDF', title: 'Excel to PDF', text: 'Convert an Excel spreadsheet into a PDF.' },
-  { slug: 'jpeg-to-word', href: '/tools/jpeg-to-word', icon: ScanText, category: 'Convert PDF', title: 'JPEG to Word', text: 'Read the text in a photo (OCR) into a Word file.' },
-  { slug: 'pdf-to-markdown', href: '/tools/pdf-to-markdown', icon: FileCode, category: 'Convert PDF', title: 'PDF to Markdown', text: 'Turn a PDF into a clean Markdown (.md) file.' },
-  { slug: 'html-to-pdf', href: '/tools/html-to-pdf', icon: Code, category: 'Convert PDF', title: 'HTML to PDF', text: 'Paste HTML code and convert it into a PDF.' },
+  { slug: 'jpg-to-pdf', href: '/tools/jpg-to-pdf', icon: ImagePlus, category: 'Image & PDF', title: 'JPG / JPEG to PDF', text: 'Turn JPG, JPEG or PNG images into one PDF document.' },
+  { slug: 'pdf-to-jpg', href: '/tools/pdf-to-jpg', icon: FileImage, category: 'Image & PDF', title: 'PDF to JPG', text: 'Convert every PDF page into a JPG image.' },
   // ---------- Edit PDF ----------
   { slug: 'edit-pdf', href: '/tools/edit-pdf', icon: FileEdit, category: 'Edit PDF', title: 'Edit PDF', text: 'Add text to a PDF page and re-save it.' },
   { slug: 'sign-pdf', href: '/tools/sign-pdf', icon: PenLine, category: 'Edit PDF', title: 'Sign PDF', text: 'Draw or upload a signature and stamp it on your PDF.' },

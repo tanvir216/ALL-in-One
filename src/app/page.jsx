@@ -158,7 +158,7 @@ const FAQS = [
 const STATS = [
   { value: "24", label: "Cover Templates" },
   { value: "10", label: "CV Templates" },
-  { value: "27", label: "Free PDF Tools" },
+  { value: "17", label: "Free PDF Tools" },
   { value: "100%", label: "Free Forever" },
 ];
 
@@ -224,8 +224,8 @@ export default function Home() {
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-600">
           Create stunning cover pages, professional CVs, and calculate your CGPA
-          — all in one place. Plus 27 free PDF and conversion tools to merge,
-          split, compress, convert and edit your PDFs. No sign-up, no
+          — all in one place. Plus 17 free PDF tools to merge,
+          split, compress and edit your PDFs. No sign-up, no
           watermarks, just beautiful documents ready to download.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
