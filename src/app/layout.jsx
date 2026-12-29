@@ -2,6 +2,8 @@ import "./globals.css";
 import Header from "../components/Header.jsx";
 import Footer from "../components/Footer.jsx";
 import { SITE } from "../lib/config.js";
+import LanguageProvider from "../components/LanguageProvider.jsx";
+import PwaRegister from "../components/PwaRegister.jsx";
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
@@ -14,11 +16,17 @@ export const metadata = {
     "cover page maker",
     "CV builder",
     "CGPA calculator",
+    "application letter builder",
+    "reference generator APA MLA IEEE",
+    "lab report builder",
+    "attendance calculator",
+    "class routine maker",
     "university document builder",
     "Bangladesh students",
   ],
   authors: [{ name: "Tanvir" }],
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/favicon.svg", apple: "/icon-192.png" },
+  manifest: "/manifest.json",
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -36,13 +44,18 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
+export const viewport = { themeColor: "#0B1F3A" };
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="min-h-screen text-slate-800 antialiased">
-        <Header />
-        {children}
-        <Footer />
+        <LanguageProvider>
+          <Header />
+          {children}
+          <Footer />
+          <PwaRegister />
+        </LanguageProvider>
       </body>
     </html>
   );

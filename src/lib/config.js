@@ -3,7 +3,7 @@ export const SITE = {
   tagline: "University Document Builder",
   url: "https://all-in-one-eight-pied.vercel.app",
   description:
-    "Create stunning cover pages, professional CVs, and calculate your CGPA — free, no sign-up, no watermarks.",
+    "Cover pages, CVs, CGPA, application letters, references, lab reports and class routines for university students — free, no sign-up, no watermarks.",
   year: new Date().getFullYear(),
 };
 

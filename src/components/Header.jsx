@@ -10,16 +10,35 @@ import {
   X,
   FileText as CoverIcon,
   Briefcase,
+  Mail,
+  BookMarked,
+  FlaskConical,
+  CalendarCheck,
+  Target,
+  CalendarDays,
+  Users,
 } from "lucide-react";
+import { useLanguage } from "./LanguageProvider.jsx";
+import { STUDENT_TOOL_LINKS } from "../lib/i18n.js";
 
-const PLAIN_LINKS = [
-  { href: "/cover", label: "Cover Page" },
-  { href: "/cv", label: "CV Builder" },
-  { href: "/cgpa", label: "CGPA Calculator" },
-];
+const STUDENT_ICONS = {
+  application: Mail,
+  reference: BookMarked,
+  labReport: FlaskConical,
+  attendance: CalendarCheck,
+  gradeNeeded: Target,
+  routine: CalendarDays,
+  groupCover: Users,
+};
 
 export default function Header() {
   const pathname = usePathname();
+  const { lang, setLang, t } = useLanguage();
+  const PLAIN_LINKS = [
+    { href: "/cover", label: t.cover },
+    { href: "/cv", label: t.cv },
+    { href: "/cgpa", label: t.cgpa },
+  ];
   const [openMenu, setOpenMenu] = useState(null); // 'pdf' | 'templates' | null
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef(null);
@@ -73,7 +92,7 @@ export default function Header() {
             />
           </button>
         </span>
-        {open && !grouped && (
+        {open && (
           <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
             <div className="w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-navy-950/10">
               {items.map((item) => (
@@ -133,19 +152,29 @@ export default function Header() {
             </Link>
           ))}
           <Dropdown
+            id="student"
+            label={t.studentTools}
+            href="/application-letter"
+            items={STUDENT_TOOL_LINKS.map((l) => ({
+              href: l.href,
+              label: t[l.key],
+              icon: STUDENT_ICONS[l.key],
+            }))}
+          />
+          <Dropdown
             id="templates"
-            label="Templates"
+            label={t.templates}
             href="/templates"
             items={[
               {
                 href: "/templates#cover-designs",
-                label: "Cover Page Designs",
+                label: t.cover + " Designs",
                 text: "All 24 cover designs",
                 icon: CoverIcon,
               },
               {
                 href: "/templates#cv-templates",
-                label: "CV Templates",
+                label: t.cv + " Templates",
                 text: "All 10 CV templates",
                 icon: Briefcase,
               },
@@ -154,8 +183,16 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link href="/cover" className="btn-primary !px-4 !py-2">
-            Start Building
+          <button
+            type="button"
+            onClick={() => setLang(lang === "bn" ? "en" : "bn")}
+            aria-label="Switch language / ভাষা বদলান"
+            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-brand-500 hover:text-brand-600"
+          >
+            {lang === "bn" ? "English" : "বাংলা"}
+          </button>
+          <Link href="/cover" className="btn-primary hidden !px-4 !py-2 sm:inline-flex">
+            {t.startBuilding}
           </Link>
           <button
             type="button"
@@ -185,12 +222,25 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
+          <p className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            {t.studentTools}
+          </p>
+          {STUDENT_TOOL_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50"
+            >
+              {t[l.key]}
+            </Link>
+          ))}
           <Link
             href="/templates"
             onClick={() => setMobileOpen(false)}
             className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50"
           >
-            Templates
+            {t.templates}
           </Link>
         </nav>
       )}

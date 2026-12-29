@@ -6,6 +6,7 @@ import { Plus, Printer, Save, FolderOpen, Trash2, Target } from "lucide-react";
 import { saveDraft, loadDraft, clearDraft } from "../../lib/pdf.js";
 import { CGPA_DRAFT_KEY } from "../../lib/config.js";
 import { Field, inputCls } from "../../components/FormControls.jsx";
+import { retakeResult } from "../../lib/studentTools.js";
 
 const GRADES = [
   { label: "A+ (4.00)", value: 4.0 },
@@ -44,6 +45,11 @@ export default function CgpaCalculator() {
   const [semesters, setSemesters] = useState(DEFAULT_SEMESTERS);
   const [targetCgpa, setTargetCgpa] = useState(3.75);
   const [futureCredits, setFutureCredits] = useState(15);
+  const [retake, setRetake] = useState({
+    courseCredit: 3,
+    oldGrade: 2.5,
+    newGrade: 3.75,
+  });
   const [note, setNote] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const draftRef = useRef({ semesters, targetCgpa, futureCredits });
@@ -422,6 +428,52 @@ export default function CgpaCalculator() {
           <Trash2 size={16} /> Clear
         </button>
       </div>
+
+      {/* ---- Retake / improvement ---- */}
+      <section className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="font-bold text-navy-950">Retake / Improvement Calculator</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          If you retake a course, how much will your CGPA change? This uses the
+          common policy where the new grade replaces the old one — check your
+          own university rule, some cap the retake grade.
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <Field label="Course Credit">
+            <input type="number" min="0.5" step="0.5" className={inputCls}
+              value={retake.courseCredit}
+              onChange={(e) => setRetake({ ...retake, courseCredit: e.target.value })} />
+          </Field>
+          <Field label="Previous Grade">
+            <select className={inputCls} value={retake.oldGrade}
+              onChange={(e) => setRetake({ ...retake, oldGrade: Number(e.target.value) })}>
+              {GRADES.map((g) => <option key={g.label} value={g.value}>{g.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Expected Retake Grade">
+            <select className={inputCls} value={retake.newGrade}
+              onChange={(e) => setRetake({ ...retake, newGrade: Number(e.target.value) })}>
+              {GRADES.map((g) => <option key={g.label} value={g.value}>{g.label}</option>)}
+            </select>
+          </Field>
+        </div>
+        {(() => {
+          const r = retakeResult({
+            currentCgpa: totals.cgpa,
+            totalCredits: totals.credits,
+            courseCredit: retake.courseCredit,
+            oldGrade: retake.oldGrade,
+            newGrade: retake.newGrade,
+          });
+          if (!r) return <p className="mt-3 text-sm text-slate-500">Add your courses above first — the retake result uses your current CGPA and total credits.</p>;
+          return (
+            <p className="mt-4 rounded-2xl bg-orange-50 px-4 py-3 text-sm font-medium text-slate-800">
+              After retake: CGPA {totals.cgpa.toFixed(2)} →{" "}
+              <span className="font-bold text-brand-600">{r.newCgpa.toFixed(2)}</span>{" "}
+              ({r.change >= 0 ? "+" : ""}{r.change.toFixed(2)})
+            </p>
+          );
+        })()}
+      </section>
 
       {/* Grading scale reference */}
       <section className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

@@ -30,6 +30,8 @@ import {
   clearDraft,
 } from "../../lib/pdf.js";
 import { CV_DRAFT_KEY } from "../../lib/config.js";
+import { buildCvTextLines } from "../../lib/studentTools.js";
+import { downloadCvAtsPdf } from "../../lib/textPdf.js";
 import {
   Field,
   Pill,
@@ -180,10 +182,26 @@ function CvBuilderInner() {
     if (url) set("photo", url);
   }
 
+  const [overflowsOnePage, setOverflowsOnePage] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const el = previewRef.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      let maxBottom = box.bottom;
+      el.querySelectorAll("*").forEach((node) => {
+        const r = node.getBoundingClientRect();
+        if (r.height > 0 && r.bottom > maxBottom) maxBottom = r.bottom;
+      });
+      setOverflowsOnePage(maxBottom > box.bottom + 6);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [data]);
+
   async function onDownload() {
     setDownloading(true);
     try {
-      await downloadPdf(previewRef.current, "my-cv.pdf", "A4");
+      await downloadPdf(previewRef.current, "my-cv.pdf", "A4", buildCvTextLines(data));
     } catch {
       setNote("PDF download failed. Please try again.");
     } finally {
@@ -656,7 +674,14 @@ function CvBuilderInner() {
               className="btn-primary"
             >
               <Download size={16} />{" "}
-              {downloading ? "Generating…" : "Download PDF"}
+              {downloading ? "Generating…" : "Download PDF (Design)"}
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadCvAtsPdf(buildCvTextLines(data))}
+              className="btn-secondary"
+            >
+              <Download size={16} /> Download ATS PDF (Text)
             </button>
             <button
               type="button"
@@ -732,7 +757,19 @@ function CvBuilderInner() {
           <p className="mb-2 text-center text-xs font-bold tracking-widest text-slate-500">
             LIVE PREVIEW — {data.template} · A4
           </p>
+          {overflowsOnePage && (
+            <p className="mb-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+              ⚠️ Your CV is longer than one page. Nothing will be cut off — the
+              design PDF will continue on a second page, and the ATS PDF always
+              paginates cleanly. For a one-page CV, shorten the text or choose
+              a smaller font size.
+            </p>
+          )}
           <CvPreview ref={previewRef} data={data} />
+          <p className="mt-3 text-center text-xs text-slate-500">
+            Design PDF keeps your template and includes a selectable text layer.
+            ATS PDF is clean real text that job portals can read.
+          </p>
         </div>
       </div>
     </main>

@@ -35,6 +35,7 @@ import {
   ImageUpload,
   inputCls,
 } from "../../components/FormControls.jsx";
+import UniversityPreset from "../../components/UniversityPreset.jsx";
 
 const TYPES = [
   "Assignment",
@@ -338,6 +339,10 @@ function CoverBuilderInner() {
               value={data.logo}
               onChange={(file) => handleFile("logo", file)}
               onRemove={() => set("logo", null)}
+            />
+            <UniversityPreset
+              value={data.university}
+              onPick={(u) => u && set("university", u.name)}
             />
             <Field label="University Name">
               <input

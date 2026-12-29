@@ -22,7 +22,16 @@ import {
   Ruler,
   Droplets,
   ShieldCheck,
+  Mail,
+  BookMarked,
+  FlaskConical,
+  CalendarCheck,
+  Target,
+  CalendarDays,
+  Users,
 } from "lucide-react";
+import { useLanguage } from "../components/LanguageProvider.jsx";
+import { STUDENT_TOOL_LINKS } from "../lib/i18n.js";
 import { DESIGN_NAMES } from "../components/cover/coverDesigns.js";
 import { CV_TEMPLATE_NAMES } from "../components/cv/cvTemplates.js";
 import { CoverMini, CvMini } from "../components/TemplateCards.jsx";
@@ -157,7 +166,7 @@ const FAQS = [
 const STATS = [
   { value: "24", label: "Cover Templates" },
   { value: "10", label: "CV Templates" },
-  { value: "3", label: "Free Builders" },
+  { value: "10", label: "Free Student Tools" },
   { value: "100%", label: "Free Forever" },
 ];
 
@@ -204,49 +213,57 @@ const CONTROLS = [
   },
 ];
 
+const STUDENT_CARDS = {
+  application: { icon: Mail, text: "Leave, late submission, recheck, recommendation and internship letters in English and Bangla." },
+  reference: { icon: BookMarked, text: "APA, MLA and IEEE references for books, websites and journal articles." },
+  labReport: { icon: FlaskConical, text: "Lab cover page plus an index table with experiment, date and signature columns." },
+  attendance: { icon: CalendarCheck, text: "Your attendance percentage and how many classes you can still miss." },
+  gradeNeeded: { icon: Target, text: "Marks needed in the final exam for your target grade, from mid, quiz and attendance." },
+  routine: { icon: CalendarDays, text: "Weekly class routine PDF with an exam countdown." },
+  groupCover: { icon: Users, text: "Group assignment cover with a member name and ID table." },
+};
+
 export default function Home() {
   const [openFaq, setOpenFaq] = useState(null);
+  const { t } = useLanguage();
 
   return (
     <main>
       {/* ---------- HERO ---------- */}
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-4 py-1 text-xs font-semibold text-brand-600">
-          <Sparkles size={13} /> 100% Free • No Sign-up Required
+          <Sparkles size={13} /> {t.heroBadge}
         </span>
         <h1 className="mx-auto mt-6 max-w-3xl font-display text-4xl font-bold leading-tight text-navy-950 sm:text-5xl">
-          Build Perfect{" "}
+          {t.heroTitleA}{" "}
           <span className="bg-gradient-to-r from-orange-500 via-amber-400 to-orange-600 bg-clip-text text-transparent">
-            University Documents
+            {t.heroTitleB}
           </span>{" "}
-          in Minutes
+          {t.heroTitleC}
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-600">
-          Create stunning cover pages, professional CVs, and calculate your CGPA
-          — all in one place. No sign-up, no watermarks, just beautiful
-          documents ready to download.
+{t.heroText}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/cover" className="btn-primary">
-            Start Cover Page <ArrowRight size={16} />
+            {t.startCover} <ArrowRight size={16} />
           </Link>
           <Link
             href="/cv"
             className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 hover:border-brand-500 hover:text-brand-500"
           >
-            Build Your CV
+            {t.buildCv}
           </Link>
         </div>
         <p className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
           <span className="inline-flex items-center gap-1">
-            <Check size={13} className="text-emerald-500" /> No sign-up needed
+            <Check size={13} className="text-emerald-500" /> {t.noSignup}
           </span>
           <span className="inline-flex items-center gap-1">
-            <Check size={13} className="text-emerald-500" /> 100% free forever
+            <Check size={13} className="text-emerald-500" /> {t.freeForever}
           </span>
           <span className="inline-flex items-center gap-1">
-            <Check size={13} className="text-emerald-500" /> Instant PDF
-            download
+<Check size={13} className="text-emerald-500" /> {t.instantPdf}
           </span>
         </p>
 
@@ -268,12 +285,9 @@ export default function Home() {
       {/* ---------- TOOLS ---------- */}
       <section className="mx-auto max-w-6xl px-4 pb-16">
         <h2 className="text-center font-display text-3xl font-bold text-navy-950">
-          Everything You Need
+          {t.everything}
         </h2>
-        <p className="mt-2 text-center text-slate-600">
-          Three powerful tools designed specifically for university students.
-          Create, customize, and download — all for free.
-        </p>
+        <p className="mt-2 text-center text-slate-600">{t.everythingText}</p>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {TOOLS.map((t) => (
             <article
@@ -303,6 +317,36 @@ export default function Home() {
               </Link>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* ---------- STUDENT TOOLS ---------- */}
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <h2 className="text-center font-display text-3xl font-bold text-navy-950">
+          {t.studentSection}
+        </h2>
+        <p className="mt-2 text-center text-slate-600">{t.studentSectionText}</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {STUDENT_TOOL_LINKS.map((l) => {
+            const card = STUDENT_CARDS[l.key];
+            const Icon = card.icon;
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 text-brand-500">
+                  <Icon size={22} />
+                </span>
+                <h3 className="mt-3 font-bold text-navy-950">{t[l.key]}</h3>
+                <p className="mt-1 text-sm text-slate-600">{card.text}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-500">
+                  {t.openTool} <ArrowRight size={14} />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -422,7 +466,7 @@ export default function Home() {
             {
               n: "1",
               title: "Choose Your Tool",
-              text: "Pick from Cover Page Builder, CV Builder, or CGPA Calculator.",
+              text: "Pick from cover, CV, CGPA, applications, references, routines and more.",
             },
             {
               n: "2",
@@ -490,7 +534,7 @@ export default function Home() {
             Ready to Create Your Perfect Document?
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-orange-100">
-            Make your cover page, CV and CGPA easier with VersityReport for your
+            Make your cover page, CV, applications and routine easier with VersityReport for your
             university documents.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

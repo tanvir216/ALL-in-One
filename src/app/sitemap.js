@@ -2,7 +2,7 @@
 import { SITE } from "../lib/config.js";
 
 export default function sitemap() {
-  const routes = ["", "/cover", "/cv", "/cgpa", "/templates"];
+  const routes = ["", "/cover", "/cv", "/cgpa", "/templates", "/application-letter", "/reference-generator", "/lab-report", "/attendance-calculator", "/grade-calculator", "/class-routine", "/group-cover"];
   return routes.map((route) => ({
     url: `${SITE.url}${route}`,
     changeFrequency: route === "" ? "weekly" : "monthly",

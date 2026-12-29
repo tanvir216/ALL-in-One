@@ -23,22 +23,71 @@ export const PAGE_RATIOS = {
  * @param {string} fileName - e.g. 'cover-page.pdf'
  * @param {string} pageSize - 'A4' | 'Letter' | 'Legal' | 'A3' | 'A5'
  */
-export async function downloadPdf(element, fileName, pageSize = "A4") {
+export async function downloadPdf(element, fileName, pageSize = "A4", textLines = null) {
   if (!element) return;
   const [w, h] = PAGE_SIZES[pageSize] || PAGE_SIZES.A4;
-  // scale: 2 keeps the text sharp in the PDF
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: "#ffffff",
-  });
-  const imgData = canvas.toDataURL("image/png");
+  // If the preview content is taller than one page (long CV), temporarily
+  // let it grow so nothing is silently cut off; the canvas is then sliced
+  // into as many pages as needed.
+  const prevOverflow = element.style.overflow;
+  const prevAspect = element.style.aspectRatio;
+  const prevHeight = element.style.height;
+  element.style.overflow = "visible";
+  element.style.aspectRatio = "auto";
+  element.style.height = "auto";
+  let canvas;
+  try {
+    canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      windowHeight: element.scrollHeight,
+    });
+  } finally {
+    element.style.overflow = prevOverflow;
+    element.style.aspectRatio = prevAspect;
+    element.style.height = prevHeight;
+  }
   const pdf = new jsPDF({
     orientation: w > h ? "landscape" : "portrait",
     unit: "mm",
     format: [w, h],
   });
-  pdf.addImage(imgData, "PNG", 0, 0, w, h);
+  const pageCanvasHeight = Math.floor((canvas.width * h) / w);
+  const pages = Math.max(1, Math.ceil(canvas.height / pageCanvasHeight));
+  for (let page = 0; page < pages; page++) {
+    if (page > 0) pdf.addPage([w, h], w > h ? "landscape" : "portrait");
+    const slice = document.createElement("canvas");
+    slice.width = canvas.width;
+    slice.height = Math.min(pageCanvasHeight, canvas.height - page * pageCanvasHeight);
+    const ctx = slice.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, slice.width, slice.height);
+    ctx.drawImage(canvas, 0, page * pageCanvasHeight, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+    const imgH = (slice.height / canvas.width) * w;
+    pdf.addImage(slice.toDataURL("image/png"), "PNG", 0, 0, w, imgH);
+    // Invisible text layer (first page) so the design PDF is also
+    // selectable / extractable by ATS software.
+    if (page === 0 && textLines && textLines.length) {
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(8);
+      let ty = 8;
+      for (const line of textLines) {
+        const wrapped = pdf.splitTextToSize(String(line), w - 16);
+        for (const part of wrapped) {
+          if (ty > h - 6) break;
+          try {
+            pdf.text(part, 8, ty, { renderingMode: "invisible" });
+          } catch {
+            pdf.setTextColor(255, 255, 255);
+            pdf.text(part, 8, ty);
+          }
+          ty += 3.4;
+        }
+        if (ty > h - 6) break;
+      }
+    }
+  }
   pdf.save(fileName);
 }
 
