@@ -31,11 +31,6 @@ export default function Footer() {
                 CGPA Calculator
               </Link>
             </li>
-            <li>
-              <Link className="hover:text-brand-500" href="/tools">
-                PDF Tools (Merge, Split, Compress…)
-              </Link>
-            </li>
           </ul>
         </div>
         <div>

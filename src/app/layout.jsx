@@ -14,7 +14,6 @@ export const metadata = {
     "cover page maker",
     "CV builder",
     "CGPA calculator",
-    "PDF tools",
     "university document builder",
     "Bangladesh students",
   ],

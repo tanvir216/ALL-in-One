@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import { DESIGN_NAMES } from "../components/cover/coverDesigns.js";
 import { CV_TEMPLATE_NAMES } from "../components/cv/cvTemplates.js";
-import { PDF_TOOLS, toolsByCategory } from "../components/pdf/pdfToolsMeta.js";
 import { CoverMini, CvMini } from "../components/TemplateCards.jsx";
 
 const TOOLS = [
@@ -158,7 +157,7 @@ const FAQS = [
 const STATS = [
   { value: "24", label: "Cover Templates" },
   { value: "10", label: "CV Templates" },
-  { value: "17", label: "Free PDF Tools" },
+  { value: "3", label: "Free Builders" },
   { value: "100%", label: "Free Forever" },
 ];
 
@@ -224,9 +223,8 @@ export default function Home() {
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-600">
           Create stunning cover pages, professional CVs, and calculate your CGPA
-          — all in one place. Plus 17 free PDF tools to merge,
-          split, compress and edit your PDFs. No sign-up, no
-          watermarks, just beautiful documents ready to download.
+          — all in one place. No sign-up, no watermarks, just beautiful
+          documents ready to download.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/cover" className="btn-primary">
@@ -305,53 +303,6 @@ export default function Home() {
               </Link>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* ---------- PDF TOOLS (grouped by category, like iLovePDF) ---------- */}
-      <section id="pdf-tools" className="mx-auto max-w-6xl px-4 pb-16">
-        <h2 className="text-center font-display text-3xl font-bold text-navy-950">
-          PDF Tools — Free, Like iLovePDF
-        </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-slate-600">
-          Merge, split, compress, convert and organise your PDFs — right in your
-          browser. Your files never leave this device.
-        </p>
-        {toolsByCategory().map((group) => (
-          <div key={group.category} className="mt-10">
-            <h3 className="font-bold text-navy-950">
-              {group.category}{" "}
-              <span className="font-normal text-slate-400">
-                ({group.tools.length})
-              </span>
-            </h3>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {group.tools.map((t) => (
-                <Link
-                  key={t.slug}
-                  href={t.href}
-                  className="group flex items-start gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-brand-500">
-                    <t.icon size={22} />
-                  </span>
-                  <span>
-                    <span className="block font-bold text-navy-950 group-hover:text-brand-500">
-                      {t.title}
-                    </span>
-                    <span className="mt-0.5 block text-sm text-slate-600">
-                      {t.text}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
-        <div className="mt-8 text-center">
-          <Link href="/tools" className="btn-primary">
-            See all {PDF_TOOLS.length} tools <ArrowRight size={16} />
-          </Link>
         </div>
       </section>
 
@@ -539,7 +490,7 @@ export default function Home() {
             Ready to Create Your Perfect Document?
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-orange-100">
-            Make your cover page, CV and PDF work easier with VersityReport for your
+            Make your cover page, CV and CGPA easier with VersityReport for your
             university documents.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

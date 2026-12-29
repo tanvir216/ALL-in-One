@@ -11,7 +11,6 @@ import {
   FileText as CoverIcon,
   Briefcase,
 } from "lucide-react";
-import { PDF_TOOLS, toolsByCategory } from "./pdf/pdfToolsMeta.js";
 
 const PLAIN_LINKS = [
   { href: "/cover", label: "Cover Page" },
@@ -23,7 +22,6 @@ export default function Header() {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null); // 'pdf' | 'templates' | null
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobilePdfOpen, setMobilePdfOpen] = useState(false);
   const navRef = useRef(null);
 
   // Close any open dropdown when the user clicks outside the nav.
@@ -43,7 +41,7 @@ export default function Header() {
   const linkCls = (href) =>
     `text-sm font-medium transition ${pathname === href ? "text-brand-500" : "text-slate-600 hover:text-brand-500"}`;
 
-  function Dropdown({ id, label, href, items, grouped = false }) {
+  function Dropdown({ id, label, href, items }) {
     const open = openMenu === id;
     return (
       <div
@@ -75,43 +73,6 @@ export default function Header() {
             />
           </button>
         </span>
-        {open && grouped && (
-          <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
-            <div className="max-h-[70vh] w-[560px] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-navy-950/10">
-              <div className="grid grid-cols-2 gap-x-4">
-                {toolsByCategory().map((group) => (
-                  <div key={group.category} className="mb-3 break-inside-avoid">
-                    <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      {group.category}
-                    </p>
-                    {group.tools.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setOpenMenu(null)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-1.5 transition hover:bg-orange-50"
-                      >
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-brand-500">
-                          <item.icon size={14} />
-                        </span>
-                        <span className="text-sm font-semibold text-navy-950">
-                          {item.title}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <Link
-                href="/tools"
-                onClick={() => setOpenMenu(null)}
-                className="mt-1 block rounded-xl bg-navy-950 px-3 py-2 text-center text-sm font-semibold text-white hover:bg-navy-700"
-              >
-                See all tools →
-              </Link>
-            </div>
-          </div>
-        )}
         {open && !grouped && (
           <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2">
             <div className="w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-navy-950/10">
@@ -172,18 +133,6 @@ export default function Header() {
             </Link>
           ))}
           <Dropdown
-            id="pdf"
-            label="PDF Tools"
-            href="/tools"
-            grouped
-            items={PDF_TOOLS.map((t) => ({
-              href: t.href,
-              label: t.title,
-              text: t.text,
-              icon: t.icon,
-            }))}
-          />
-          <Dropdown
             id="templates"
             label="Templates"
             href="/templates"
@@ -236,39 +185,6 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
-          <button
-            type="button"
-            aria-expanded={mobilePdfOpen}
-            onClick={() => setMobilePdfOpen((v) => !v)}
-            className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-orange-50"
-          >
-            PDF Tools
-            <ChevronDown
-              size={15}
-              className={`transition-transform ${mobilePdfOpen ? "rotate-180" : ""}`}
-            />
-          </button>
-          {mobilePdfOpen && (
-            <div className="mb-1 ml-3 border-l-2 border-orange-200 pl-3">
-              <Link
-                href="/tools"
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-600 hover:bg-orange-50"
-              >
-                All PDF Tools →
-              </Link>
-              {PDF_TOOLS.map((t) => (
-                <Link
-                  key={t.href}
-                  href={t.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-orange-50 hover:text-navy-950"
-                >
-                  {t.title}
-                </Link>
-              ))}
-            </div>
-          )}
           <Link
             href="/templates"
             onClick={() => setMobileOpen(false)}

@@ -29,16 +29,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      { source: '/tools/pdf-to-word', destination: '/tools', permanent: false },
-      { source: '/tools/word-to-pdf', destination: '/tools', permanent: false },
-      { source: '/tools/pdf-to-excel', destination: '/tools', permanent: false },
-      { source: '/tools/excel-to-pdf', destination: '/tools', permanent: false },
-      { source: '/tools/pdf-to-pptx', destination: '/tools', permanent: false },
-      { source: '/tools/ppt-to-pdf', destination: '/tools', permanent: false },
-      { source: '/tools/word-to-pptx', destination: '/tools', permanent: false },
-      { source: '/tools/jpeg-to-word', destination: '/tools', permanent: false },
-      { source: '/tools/pdf-to-markdown', destination: '/tools', permanent: false },
-      { source: '/tools/html-to-pdf', destination: '/tools', permanent: false },
+      { source: '/tools', destination: '/', permanent: false },
+      { source: '/tools/:path*', destination: '/', permanent: false },
     ]
   }
 }
