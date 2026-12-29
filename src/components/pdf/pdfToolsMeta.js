@@ -21,8 +21,7 @@ export const PDF_TOOLS = [
   { slug: 'compress', href: '/tools/compress', icon: FileArchive, category: 'Optimize PDF', title: 'Compress PDF', text: 'Make a PDF smaller while keeping it readable.' },
   { slug: 'repair-pdf', href: '/tools/repair-pdf', icon: Wrench, category: 'Optimize PDF', title: 'Repair PDF', text: 'Rebuild a damaged PDF and recover what can be saved.' },
   // ---------- Convert PDF ----------
-  { slug: 'jpg-to-pdf', href: '/tools/jpg-to-pdf', icon: ImagePlus, category: 'Convert PDF', title: 'JPG to PDF', text: 'Turn JPG / PNG images into one PDF document.' },
-  { slug: 'jpeg-to-pdf', href: '/tools/jpeg-to-pdf', icon: ImagePlus, category: 'Convert PDF', title: 'JPEG to PDF', text: 'JPEG is the same as JPG — turn images into one PDF.' },
+  { slug: 'jpg-to-pdf', href: '/tools/jpg-to-pdf', icon: ImagePlus, category: 'Convert PDF', title: 'JPG / JPEG to PDF', text: 'Turn JPG, JPEG or PNG images into one PDF document.' },
   { slug: 'pdf-to-jpg', href: '/tools/pdf-to-jpg', icon: FileImage, category: 'Convert PDF', title: 'PDF to JPG', text: 'Convert every PDF page into a JPG image.' },
   { slug: 'pdf-to-word', href: '/tools/pdf-to-word', icon: FileText, category: 'Convert PDF', title: 'PDF to Word', text: 'Extract the text of a PDF into an editable Word file.' },
   { slug: 'word-to-pdf', href: '/tools/word-to-pdf', icon: FileText, category: 'Convert PDF', title: 'Word to PDF', text: 'Convert a Word document into a PDF.' },

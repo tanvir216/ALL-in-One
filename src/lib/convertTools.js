@@ -8,6 +8,8 @@ import {
   downloadBlob,
   downloadBytes,
   formatBytes,
+  needsCanvasText,
+  renderTextPng,
 } from "./pdfTools.js";
 
 export { readFileBytes, downloadBlob, downloadBytes, formatBytes };
@@ -68,8 +70,39 @@ export async function elementToPdf(element, fileName, pageSize = "A4") {
   pdf.save(fileName);
 }
 
-/** Paginated plain-text PDF (used by Word → PDF and text downloads). */
-export function textToPdfBytes(text, title = "") {
+/** Paginated plain-text PDF (used by Word → PDF and text downloads).
+ * Bengali/non-Latin text is rendered page-by-page on canvas first, because
+ * jsPDF's built-in Helvetica cannot encode it (letters came out broken). */
+export async function textToPdfBytes(text, title = "") {
+  const full = (title ? title + "\n\n" : "") + String(text || "");
+  if (needsCanvasText(full) && typeof document !== "undefined") {
+    const pdf = new jsPDF({ unit: "mm", format: "a4" });
+    const scale = 2, W = 1240, H = 1754, margin = 110, lineH = 44;
+    const lines = [];
+    const meas = document.createElement("canvas").getContext("2d");
+    meas.font = '30px "Hind Siliguri","Noto Sans Bengali",sans-serif';
+    for (const para of full.split(/\n/)) {
+      let line = "";
+      for (const word of para.split(/\s+/)) {
+        if (meas.measureText(line + " " + word).width > W - margin * 2 && line) { lines.push(line); line = word; }
+        else line = line ? line + " " + word : word;
+      }
+      lines.push(line);
+    }
+    const perPage = Math.floor((H - margin * 2) / lineH);
+    for (let i = 0; i < lines.length; i += perPage) {
+      if (i > 0) pdf.addPage();
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#0B1F3A";
+      ctx.font = '30px "Hind Siliguri","Noto Sans Bengali",sans-serif';
+      lines.slice(i, i + perPage).forEach((l, j) => ctx.fillText(l, margin, margin + j * lineH));
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 210, 297);
+    }
+    return pdf.output("arraybuffer");
+  }
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const margin = 18;
   const maxW = 210 - margin * 2;
@@ -88,10 +121,7 @@ export function textToPdfBytes(text, title = "") {
   for (const para of String(text || "").split(/\n/)) {
     const lines = pdf.splitTextToSize(para || " ", maxW);
     for (const line of lines) {
-      if (y > 280) {
-        pdf.addPage();
-        y = 20;
-      }
+      if (y > 280) { pdf.addPage(); y = 20; }
       pdf.text(line, margin, y);
       y += 6.5;
     }
@@ -262,6 +292,8 @@ export async function slidesToPptxBlob(slides, fileName = "presentation.pptx") {
 /** Convert PPTX slides (text only) into a PDF. */
 export async function pptxToPdfBytes(arrayBuffer) {
   const slides = await pptxSlidesText(arrayBuffer);
+  const allText = slides.map((paras, i) => `Slide ${i + 1}\n` + paras.join("\n")).join("\n\n");
+  if (needsCanvasText(allText)) return textToPdfBytes(allText);
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const margin = 18;
   const maxW = 210 - margin * 2;
@@ -368,7 +400,7 @@ export async function wordTextToPptxBlob(text) {
 /** OCR one image File/Blob/dataURL → text. Loads the model on first use. */
 export async function ocrImageText(image, onProgress) {
   const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker("eng", undefined, {
+  const worker = await createWorker("ben+eng", undefined, {
     logger: (m) => {
       if (onProgress && m.status === "recognizing text" && m.progress != null) {
         onProgress(Math.round(m.progress * 100));
@@ -413,8 +445,70 @@ export async function pdfToMarkdownText(bytes) {
   return out.join("\n");
 }
 
+// Minimal .xlsx write/read with JSZip — replaces the old `xlsx` package
+// (0.18.5 on npm has known vulnerabilities and no fixed npm release).
+const xmlEsc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const xmlUnesc = (v) => String(v).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+const colName = (i) => { let n = i + 1, out = ""; while (n > 0) { const m = (n - 1) % 26; out = String.fromCharCode(65 + m) + out; n = Math.floor((n - 1) / 26); } return out; };
+
+async function rowsToXlsxBlob(rows, sheetName = "Sheet1") {
+  const zip = new JSZip();
+  const sheetRows = rows.map((row, r) =>
+    `<row r="${r + 1}">` + row.map((c, i) =>
+      typeof c === "number"
+        ? `<c r="${colName(i)}${r + 1}"><v>${c}</v></c>`
+        : `<c r="${colName(i)}${r + 1}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(c ?? "")}</t></is></c>`
+    ).join("") + "</row>").join("");
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`);
+  zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  zip.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`);
+  zip.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`);
+  zip.file("xl/worksheets/sheet1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`);
+  return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+/** Read every sheet of an .xlsx → [{ name, rows: [[cell,...],...] }] */
+async function xlsxSheets(arrayBuffer) {
+  const zip = await JSZip.loadAsync(arrayBuffer);
+  const shared = [];
+  if (zip.files["xl/sharedStrings.xml"]) {
+    const xml = await zip.files["xl/sharedStrings.xml"].async("text");
+    for (const m of xml.matchAll(/<si>([\s\S]*?)<\/si>/g))
+      shared.push([...m[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map((t) => xmlUnesc(t[1])).join(""));
+  }
+  const wbXml = await zip.files["xl/workbook.xml"].async("text");
+  const names = [...wbXml.matchAll(/<sheet[^>]*name="([^"]*)"/g)].map((m) => xmlUnesc(m[1]));
+  const sheetFiles = Object.keys(zip.files)
+    .filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n))
+    .sort((a, b) => parseInt(a.match(/sheet(\d+)/)[1]) - parseInt(b.match(/sheet(\d+)/)[1]));
+  if (!sheetFiles.length) throw new Error("No sheets found in this Excel file.");
+  const sheets = [];
+  for (let i = 0; i < sheetFiles.length; i++) {
+    const xml = await zip.files[sheetFiles[i]].async("text");
+    const rows = [];
+    for (const rm of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const cm of rm[1].matchAll(/<c\s+([^>]*)>([\s\S]*?)<\/c>|<c\s+([^>]*)\/>/g)) {
+        const attrs = cm[1] || cm[3] || "";
+        const inner = cm[2] || "";
+        const ref = (attrs.match(/r="([A-Z]+)\d+"/) || [])[1] || "";
+        let col = 0; for (const ch of ref) col = col * 26 + (ch.charCodeAt(0) - 64);
+        col = Math.max(0, col - 1);
+        let val = "";
+        if (/t="s"/.test(attrs)) val = shared[parseInt((inner.match(/<v>([^<]*)<\/v>/) || [])[1], 10)] ?? "";
+        else if (/t="inlineStr"/.test(attrs)) val = [...inner.matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map((t) => xmlUnesc(t[1])).join("");
+        else val = xmlUnesc((inner.match(/<v>([^<]*)<\/v>/) || [])[1] ?? "");
+        while (row.length < col) row.push("");
+        row[col] = val;
+      }
+      rows.push(row);
+    }
+    sheets.push({ name: names[i] || `Sheet${i + 1}`, rows });
+  }
+  return sheets;
+}
+
 export async function pdfToExcelBlob(bytes) {
-  const XLSX = await import("xlsx");
   const pages = await pdfTextPerPage(bytes);
   const rows = [["Page", "Text"]];
   pages.forEach((p, i) => {
@@ -422,54 +516,40 @@ export async function pdfToExcelBlob(bytes) {
       if (line.trim()) rows.push([i + 1, line.trim()]);
     }
   });
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-  ws["!cols"] = [{ wch: 8 }, { wch: 100 }];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "PDF Text");
-  const buf = XLSX.write(wb, { type: "array", bookType: "xlsx" });
   return {
-    blob: new Blob([buf], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    }),
+    blob: await rowsToXlsxBlob(rows, "PDF Text"),
     fileName: "document.xlsx",
     rows: rows.length - 1,
   };
 }
 
 export async function excelToPdfBytes(arrayBuffer) {
-  const XLSX = await import("xlsx");
-  const wb = XLSX.read(arrayBuffer, { type: "array" });
+  const sheets = await xlsxSheets(arrayBuffer);
+  const allText = sheets.map((sh) =>
+    sh.name + "\n" + sh.rows.map((r) => r.join("  |  ")).join("\n")).join("\n\n");
+  if (needsCanvasText(allText)) return textToPdfBytes(allText);
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const margin = 14;
   const maxW = 210 - margin * 2;
-  let firstSheet = true;
-  for (const name of wb.SheetNames) {
-    if (!firstSheet) pdf.addPage();
-    firstSheet = false;
+  sheets.forEach((sh, idx) => {
+    if (idx > 0) pdf.addPage();
     let y = 20;
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
-    pdf.text(name, margin, y);
+    pdf.text(sh.name, margin, y);
     y += 10;
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {
-      header: 1,
-      defval: "",
-    });
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(9);
-    for (const row of rows) {
+    for (const row of sh.rows) {
       const text = row.map((c) => String(c)).join("  |  ");
       if (!text.trim()) continue;
       for (const line of pdf.splitTextToSize(text, maxW)) {
-        if (y > 285) {
-          pdf.addPage();
-          y = 20;
-        }
+        if (y > 285) { pdf.addPage(); y = 20; }
         pdf.text(line, margin, y);
         y += 5;
       }
     }
-  }
+  });
   return pdf.output("arraybuffer");
 }
 
@@ -508,17 +588,17 @@ export async function editPdfAddText(
   { page, text, x, y, fontSize = 16, color = "#0B1F3A" },
 ) {
   const doc = await PDFDocument.load(bytes);
-  const font = await doc.embedFont(StandardFonts.Helvetica);
   const pg = doc.getPage(page);
   const { height } = pg.getSize();
+  if (needsCanvasText(text)) {
+    const img = renderTextPng(text, { fontSize, color });
+    const png = await doc.embedPng(img.dataUrl);
+    pg.drawImage(png, { x, y: height - y - img.height / 2, width: img.width, height: img.height });
+    return doc.save();
+  }
+  const font = await doc.embedFont(StandardFonts.Helvetica);
   const [r, g, b] = hexToRgb(color);
-  pg.drawText(text, {
-    x,
-    y: height - y,
-    size: fontSize,
-    font,
-    color: rgb(r, g, b),
-  });
+  pg.drawText(text, { x, y: height - y, size: fontSize, font, color: rgb(r, g, b) });
   return doc.save();
 }
 

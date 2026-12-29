@@ -10,6 +10,24 @@ const SAMPLE = `<h1 style="color:#0B1F3A">My Document</h1>
 lists and simple styles all work.</p>
 <ul><li>First point</li><li>Second point</li></ul>`;
 
+
+// Strip anything that can run code or load outside content before preview:
+// script/iframe/object/embed/form/link/meta/base, on* handlers, javascript: URLs.
+function sanitizeHtml(input) {
+  if (typeof DOMParser === "undefined") return ""; // server prerender; client fills it
+  const doc = new DOMParser().parseFromString(String(input || ""), "text/html");
+  doc.querySelectorAll("script,iframe,object,embed,form,link,meta,base,style").forEach((el) => el.remove());
+  doc.querySelectorAll("*").forEach((el) => {
+    [...el.attributes].forEach((a) => {
+      const name = a.name.toLowerCase();
+      const val = a.value.trim().toLowerCase();
+      if (name.startsWith("on") || ((name === "href" || name === "src" || name === "xlink:href") && (val.startsWith("javascript:") || val.startsWith("data:text/html"))))
+        el.removeAttribute(a.name);
+    });
+  });
+  return doc.body.innerHTML;
+}
+
 export default function HtmlToPdfPage() {
   const [html, setHtml] = useState(SAMPLE);
   const [busy, setBusy] = useState(false);
@@ -61,7 +79,7 @@ export default function HtmlToPdfPage() {
         <div
           ref={previewRef}
           className="prose mt-2 max-h-96 overflow-auto rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-800"
-          dangerouslySetInnerHTML={{ __html: html }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
         />
       </div>
       <button

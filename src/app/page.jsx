@@ -108,7 +108,7 @@ const FEATURES = [
   {
     icon: Palette,
     title: "Beautiful Templates",
-    text: "Choose from 24+ professionally designed templates. Every template is print-ready and looks great.",
+    text: "Choose from 24 professionally designed templates. Every template is print-ready and looks great.",
   },
   {
     icon: FileDown,
@@ -156,9 +156,9 @@ const FAQS = [
 ];
 
 const STATS = [
-  { value: "24+", label: "Cover Templates" },
-  { value: "10+", label: "CV Templates" },
-  { value: "2,500+", label: "Documents Created" },
+  { value: "24", label: "Cover Templates" },
+  { value: "10", label: "CV Templates" },
+  { value: "27", label: "Free PDF Tools" },
   { value: "100%", label: "Free Forever" },
 ];
 
@@ -224,7 +224,7 @@ export default function Home() {
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-slate-600">
           Create stunning cover pages, professional CVs, and calculate your CGPA
-          — all in one place. Plus 28 free PDF and conversion tools to merge,
+          — all in one place. Plus 27 free PDF and conversion tools to merge,
           split, compress, convert and edit your PDFs. No sign-up, no
           watermarks, just beautiful documents ready to download.
         </p>
@@ -539,7 +539,7 @@ export default function Home() {
             Ready to Create Your Perfect Document?
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-orange-100">
-            Join thousands of students who trust VersityReport for their
+            Make your cover page, CV and PDF work easier with VersityReport for your
             university documents.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

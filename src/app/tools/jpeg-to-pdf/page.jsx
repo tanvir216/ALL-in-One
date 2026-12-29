@@ -1,7 +1,7 @@
-import JpgToPdfPage from "../jpg-to-pdf/page";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "JPEG to PDF — VersityReport" };
-
+// JPEG and JPG are the same format — this duplicate tool was removed in vr1.
+// Old links land on the one JPG / JPEG to PDF tool.
 export default function JpegToPdfPage() {
-  return <JpgToPdfPage />;
+  redirect("/tools/jpg-to-pdf");
 }

@@ -228,6 +228,30 @@ export async function rotatePdf(bytes, angle, pageIndices = null) {
   return doc.save();
 }
 
+
+// ---------- Bengali / non-Latin text ----------
+// Standard PDF fonts (Helvetica) cannot encode Bengali — drawText throws
+// "WinAnsi cannot encode". Render such text with the browser's own font
+// shaping onto a canvas and stamp it as a transparent PNG instead, so
+// Bengali conjuncts and matras come out exactly as typed.
+export function needsCanvasText(text) {
+  return /[^\x00-\xFF]/.test(String(text || ""));
+}
+export function renderTextPng(text, { fontSize = 48, color = "#0B1F3A", bold = false } = {}) {
+  const scale = 3;
+  const font = `${bold ? "700" : "400"} ${fontSize * scale}px "Hind Siliguri","Noto Sans Bengali",sans-serif`;
+  const meas = document.createElement("canvas").getContext("2d");
+  meas.font = font;
+  const w = Math.ceil(meas.measureText(text).width) + 8 * scale;
+  const h = Math.ceil(fontSize * scale * 1.6);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = "middle";
+  ctx.fillText(text, 4 * scale, h / 2);
+  return { dataUrl: canvas.toDataURL("image/png"), width: w / scale, height: h / scale };
+}
+
 // ---------- 7. Watermark ----------
 export async function watermarkPdf(
   bytes,
@@ -241,46 +265,33 @@ export async function watermarkPdf(
   },
 ) {
   const doc = await PDFDocument.load(bytes);
-  const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const [r, g, b] = hexToRgb(color);
+  // Bengali/non-Latin: stamp a canvas-rendered PNG (correct shaping).
+  let stamp = null, font = null;
+  if (needsCanvasText(text)) {
+    const img = renderTextPng(text, { fontSize, color, bold: true });
+    stamp = { png: await doc.embedPng(img.dataUrl), w: img.width, h: img.height };
+  } else {
+    font = await doc.embedFont(StandardFonts.HelveticaBold);
+  }
+  const draw = (page, x, y, rot) => {
+    if (stamp) page.drawImage(stamp.png, { x, y: y - stamp.h / 2, width: stamp.w, height: stamp.h, opacity, rotate: degrees(rot) });
+    else page.drawText(text, { x, y, size: fontSize, font, color: rgb(r, g, b), opacity, rotate: degrees(rot) });
+  };
   for (const page of doc.getPages()) {
     const { width, height } = page.getSize();
-    const textWidth = font.widthOfTextAtSize(text, fontSize);
+    const textWidth = stamp ? stamp.w : font.widthOfTextAtSize(text, fontSize);
     if (position === "tiled") {
       for (let x = 0; x < width; x += textWidth + 80) {
         for (let y = 20; y < height; y += fontSize + 90) {
-          page.drawText(text, {
-            x,
-            y,
-            size: fontSize,
-            font,
-            color: rgb(r, g, b),
-            opacity,
-            rotate: degrees(rotation),
-          });
+          draw(page, x, y, rotation);
         }
       }
     } else if (position === "centre") {
-      page.drawText(text, {
-        x: (width - textWidth) / 2,
-        y: height / 2,
-        size: fontSize,
-        font,
-        color: rgb(r, g, b),
-        opacity,
-        rotate: degrees(0),
-      });
+      draw(page, (width - textWidth) / 2, height / 2, 0);
     } else {
       // diagonal — one big stamp across the middle
-      page.drawText(text, {
-        x: (width - textWidth) / 2,
-        y: height / 2,
-        size: fontSize,
-        font,
-        color: rgb(r, g, b),
-        opacity,
-        rotate: degrees(rotation),
-      });
+      draw(page, (width - textWidth) / 2, height / 2, rotation);
     }
   }
   return doc.save();

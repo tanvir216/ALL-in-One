@@ -14,7 +14,7 @@ export const FEATURES = {
   pdfExport: true,
   localDrafts: true,
   cgpaTargetPlanner: true,
-  pdfTools: true, // 28 free client-side tools under /tools
+  pdfTools: true, // 27 free client-side tools under /tools
 };
 
 export const COVER_DRAFT_KEY = "versityreport-cover-draft-v2";
