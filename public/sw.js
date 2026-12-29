@@ -1,53 +1,23 @@
-// VersityReport service worker — offline app shell (vr5).
-const CACHE = "versityreport-v5";
-const CORE = ["/", "/cover", "/cv", "/cgpa", "/templates", "/application-letter",
-  "/reference-generator", "/lab-report", "/attendance-calculator",
-  "/grade-calculator", "/class-routine", "/group-cover",
-  "/manifest.json", "/favicon.svg", "/icon-192.png", "/icon-512.png"];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting())
-  );
+// VersityReport — PWA removed (vr6).
+// This kill-switch service worker replaces the old offline worker:
+// it deletes every cache, unregisters itself and reloads open pages
+// once, so no visitor stays stuck on a stale cached version.
+self.addEventListener("install", () => {
+  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+      await self.registration.unregister();
+      const clients = await self.clients.matchAll({ type: "window" });
+      await Promise.all(
+        clients.map((client) => client.navigate(client.url).catch(() => {}))
+      );
+    })()
   );
 });
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-  // Pages: network first (fresh content), cache fallback when offline.
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
-          return res;
-        })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
-    );
-    return;
-  }
-  // Assets: cache first, then network.
-  event.respondWith(
-    caches.match(request).then((hit) =>
-      hit ||
-      fetch(request).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
-        }
-        return res;
-      })
-    )
-  );
-});
+// No fetch handler: every request goes straight to the network.

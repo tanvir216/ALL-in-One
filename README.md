@@ -30,7 +30,6 @@ Live: https://all-in-one-eight-pied.vercel.app/
   mid / quiz / attendance / assignment marks
 - **Class Routine Maker** — weekly routine PDF plus exam countdown
 - **Bangla / English toggle** for the site and student tools
-- **PWA** — installable app with offline support (service worker)
 - Drafts auto-save in your browser (localStorage) in every builder
 
 > Note: the old PDF converter/utility tools were removed (vr3/vr4) —

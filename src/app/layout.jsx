@@ -3,7 +3,7 @@ import Header from "../components/Header.jsx";
 import Footer from "../components/Footer.jsx";
 import { SITE } from "../lib/config.js";
 import LanguageProvider from "../components/LanguageProvider.jsx";
-import PwaRegister from "../components/PwaRegister.jsx";
+import SwCleanup from "../components/SwCleanup.jsx";
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
@@ -25,8 +25,7 @@ export const metadata = {
     "Bangladesh students",
   ],
   authors: [{ name: "Tanvir" }],
-  icons: { icon: "/favicon.svg", apple: "/icon-192.png" },
-  manifest: "/manifest.json",
+  icons: { icon: "/favicon.svg" },
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -54,7 +53,7 @@ export default function RootLayout({ children }) {
           <Header />
           {children}
           <Footer />
-          <PwaRegister />
+          <SwCleanup />
         </LanguageProvider>
       </body>
     </html>
